@@ -6,6 +6,7 @@
 | 0.1 | 29.11.2026 | Murad Babayev | Introduction, scope, stakeholders, existing systems |
 | 0.2 | 29.11.2026 | Murad Babayev | Business rules, roles, functional requirements |
 | 0.3 | 29.11.2026 | Murad Babayev | Acceptance criteria, exact time boundaries in FR-24, FR-26, FR-27 |
+| 0.4 | 29.11.2026 | Murad Babayev | Non-functional requirements |
 
 ---
 
@@ -301,6 +302,24 @@ is given; "now" is the time when the command runs. Interval limits are inclusive
 ### 5.6 Audit
 - **FR-32** — AC-32.1 Every status change in FR-06, FR-17, FR-19, FR-23 – FR-30 creates exactly one audit entry with time, actor (user ID or SYSTEM), old and new status.
 - **FR-33** — AC-33.1 The Lab Manager sees the history of a reservation in time order; a Student who asks for it is refused (FR-03).
+
+---
+
+## 6. NON-FUNCTIONAL REQUIREMENTS
+
+| ID | Category | Requirement | How it is verified | Pr. |
+|---|---|---|---|:---:|
+| NFR-01 | Performance | Creating a reservation, including all rule checks, takes at most 200 ms on a database with 10 000 reservations on a standard laptop. | Timed automated test with 10 000 generated reservations | M |
+| NFR-02 | Performance | The program starts and shows the login prompt within 2 s. | Timed manual run, recorded in the test report | S |
+| NFR-03 | Usability | A reservation can be created with at most 5 inputs after login (resource, date, start, end, confirmation). | Count inputs in the system test of UC-02 | M |
+| NFR-04 | Usability | 100 % of refusals state the violated rule ID and the limit (see FR-18). | Every rule test asserts the rule ID in the message | M |
+| NFR-05 | Security | PINs are stored only as salted PBKDF2-HMAC-SHA256 hashes with at least 100 000 iterations; no PIN appears in plain text in the database, in logs or on screen. | Unit test of the hash function; inspection of the database file | M |
+| NFR-06 | Security | 100 % of Lab Manager functions are refused for Student and Staff sessions. | One automated test per Lab Manager function and role | M |
+| NFR-07 | Privacy | Students and Staff can never see another user's ID or name in schedules or lists. | Automated test of FR-08 and FR-20 output | M |
+| NFR-08 | Reliability | Each command runs in one database transaction: a refused or failed command leaves all tables unchanged. | Integration tests compare the database before and after a refused command | M |
+| NFR-09 | Maintainability | Automated tests cover at least 85 % of the statements in `src/`; the code passes the linter (`ruff`) with zero errors. | Coverage report and linter output in CI | M |
+| NFR-10 | Portability | The system runs on Python 3.11–3.13 on Windows 10+, Ubuntu 22.04+ and macOS 13+, needs no server and is installed with one `pip install` command. | CI run on Ubuntu; manual run on Windows | S |
+| NFR-11 | Auditability | Audit entries cannot be changed or deleted through the application (append-only). | No update or delete function exists for the audit table; code review checklist | M |
 
 ---
 
