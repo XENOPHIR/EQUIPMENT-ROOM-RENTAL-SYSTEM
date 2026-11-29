@@ -4,6 +4,7 @@
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 29.11.2026 | Murad Babayev | Introduction, scope, stakeholders, existing systems |
+| 0.2 | 29.11.2026 | Murad Babayev | Business rules, roles, functional requirements |
 
 ---
 
@@ -88,6 +89,126 @@ scanning, synchronisation with external calendars, single sign-on with the unive
 | Head of Department | Sponsor, owner of the equipment budget | Fair access, protection of expensive items, usage figures |
 | University IT | Installs and backs up the system | Simple installation, no extra servers, data security |
 | Data protection officer | Oversight of personal data | Only necessary personal data stored, access limited by role |
+
+---
+
+## 4. FUNCTIONAL REQUIREMENTS
+
+Requirements are written as "shall" statements. Each has a unique ID, a MoSCoW priority
+(**M**ust, **S**hould, **C**ould, **W**on't) and a source:
+**T** – topic description of the course brief, **P1–P4** – problems from Section 1.2,
+**LB** – LibreBooking, **CQ** – Cheqroom, **ST** – stakeholder interest, **A** – assumption.
+
+### 4.1 Business rules
+All numeric limits are kept in one place. The functional requirements refer to these IDs.
+
+| ID | Rule | Student | Staff |
+|---|---|---|---|
+| BR-01 | Minimum lead time between now and the reservation start | 60 min | 60 min |
+| BR-02 | Booking horizon (latest possible start, counted from now) | 14 days | 30 days |
+| BR-03 | Minimum reservation length (any resource) | 30 min | 30 min |
+| BR-04 | Maximum reservation length for a ROOM | 4 h | 4 h |
+| BR-05 | Maximum reservation length for EQUIPMENT | 72 h | 168 h |
+| BR-06 | Maximum number of active reservations per user | 2 | 5 |
+| BR-07 | Grace period after start for the check-out; afterwards the reservation is a no-show | 30 min | 30 min |
+| BR-08 | Booking block after a late return | 7 days | — |
+| BR-09 | Failed logins before a temporary lock / lock length | 3 / 5 min | 3 / 5 min |
+| BR-10 | Earliest check-out before the reservation start | 15 min | 15 min |
+
+Interval rule: a reservation covers `[start, end)`. Two reservations overlap when
+`new.start < old.end` and `new.end > old.start`; reservations that only touch (one ends exactly when
+the other starts) do not overlap.
+
+### 4.2 Roles and permissions
+
+| Function | Student | Staff | Lab Manager |
+|---|:---:|:---:|:---:|
+| Log in, list resources, view a resource schedule | ✔ | ✔ | ✔ |
+| Create, cancel and list own reservations | ✔ | ✔ | — |
+| Register users, add resources, change resource status | — | — | ✔ |
+| Approve / reject, check out, record return | — | — | ✔ |
+| View audit log | — | — | ✔ |
+
+### 4.3 Accounts and access
+
+| ID | Requirement | Pr. | Source |
+|---|---|:---:|---|
+| FR-01 | The system shall require a user ID and a 4–6 digit PIN before any other command and shall start a session for the matching user and role. | M | T, ST |
+| FR-02 | The system shall lock a user ID for the period defined in BR-09 after the number of consecutive failed logins defined in BR-09. | S | ST |
+| FR-03 | The system shall allow each function only to the roles marked in Section 4.2 and shall refuse it for all other roles with the message "not allowed for role X". | M | T |
+| FR-04 | The Lab Manager shall be able to register a user with a unique user ID, full name, role (Student, Staff, Lab Manager) and initial PIN. | M | A-08 |
+
+### 4.4 Resource catalogue
+
+| ID | Requirement | Pr. | Source |
+|---|---|:---:|---|
+| FR-05 | The system shall store for every resource: unique ID, name, type (EQUIPMENT or ROOM), category, location, "requires approval" flag, minimum role (Student or Staff) and status (AVAILABLE, MAINTENANCE or RETIRED). | M | T, LB, CQ |
+| FR-06 | The Lab Manager shall be able to add a resource and change its status between AVAILABLE and MAINTENANCE, or to RETIRED. RETIRED is final. | M | LB, CQ |
+| FR-07 | Every logged-in user shall be able to list resources, filtered by type, category and status. | M | T |
+| FR-08 | Every logged-in user shall be able to see the busy intervals of one resource for a chosen date. Students and Staff see other users' intervals only as "Busy", without names; the Lab Manager sees the names. | M | T, ST |
+
+### 4.5 Reservations
+
+| ID | Requirement | Pr. | Source |
+|---|---|:---:|---|
+| FR-09 | A Student or Staff member shall be able to request a reservation of one resource for an interval `[start, end)`. | M | T |
+| FR-10 | The system shall refuse a reservation that overlaps (Section 4.1) a PENDING, APPROVED, CHECKED_OUT or OVERDUE reservation of the same resource. | M | T, P1 |
+| FR-11 | The system shall refuse a reservation whose start is earlier than now + BR-01. | M | LB, CQ |
+| FR-12 | The system shall refuse a reservation whose start is later than now + BR-02 for the requester's role. | M | LB, T |
+| FR-13 | The system shall refuse a reservation shorter than BR-03, or longer than BR-04 (ROOM) or BR-05 (EQUIPMENT, by role). | M | LB |
+| FR-14 | The system shall refuse a reservation when the requester already has the number of active reservations defined in BR-06. | M | LB, ST |
+| FR-15 | The system shall refuse a reservation by a Student for a resource whose minimum role is Staff. | M | T, LB, CQ |
+| FR-16 | The system shall refuse a reservation for a resource that is not AVAILABLE. | M | CQ |
+| FR-17 | The system shall give a new reservation the status PENDING when the resource requires approval and the requester is a Student, and the status APPROVED in all other cases. | M | T, LB, A-04 |
+| FR-18 | When a reservation is refused, the system shall show the ID of every violated rule (FR or BR) and the limit that applies. | M | ST |
+| FR-19 | A user shall be able to cancel his or her own PENDING or APPROVED reservation before its start; the status becomes CANCELLED. | M | T |
+| FR-20 | A user shall be able to list his or her own reservations with status and, for rejected ones, the reason. | S | ST |
+| FR-21 | The system shall refuse new reservations from a Student for the period BR-08 after that Student returned an item late. | S | T, P3 |
+
+### 4.6 Approval
+
+| ID | Requirement | Pr. | Source |
+|---|---|:---:|---|
+| FR-22 | The Lab Manager shall be able to list all PENDING reservations ordered by start time. | M | T |
+| FR-23 | The Lab Manager shall be able to approve a PENDING reservation (status APPROVED) or reject it (status REJECTED). A rejection requires a reason of at least 5 characters. | M | T, LB |
+| FR-24 | The system shall change a PENDING reservation to EXPIRED when its start time passes without a decision. | M | A-05 |
+
+### 4.7 Check-out and return
+
+| ID | Requirement | Pr. | Source |
+|---|---|:---:|---|
+| FR-25 | The Lab Manager shall be able to check out an APPROVED reservation only from start − BR-10 until start + BR-07, and only if the resource is AVAILABLE; the status becomes CHECKED_OUT. | M | CQ, P2 |
+| FR-26 | The system shall change an APPROVED reservation to NO_SHOW when it is not checked out by start + BR-07; the interval becomes free again. | M | LB |
+| FR-27 | The system shall change a CHECKED_OUT reservation to OVERDUE when its end time passes. | M | CQ, P3 |
+| FR-28 | The Lab Manager shall be able to record the return of a CHECKED_OUT or OVERDUE reservation with the condition OK or DAMAGED; the status becomes RETURNED and the return is marked late when it happens after the end time. | M | T, CQ, P3 |
+| FR-29 | When the condition is DAMAGED, the system shall require a damage description, store a damage report and set the resource status to MAINTENANCE. | M | T, CQ, P4 |
+| FR-30 | When a resource becomes MAINTENANCE or RETIRED, the system shall cancel all its PENDING and APPROVED reservations that have not started, with the reason "resource unavailable". | M | CQ, P4 |
+| FR-31 | The system shall apply the time-based changes FR-24, FR-26 and FR-27 before it executes any command or shows any data. | M | A-01 |
+
+### 4.8 Audit
+
+| ID | Requirement | Pr. | Source |
+|---|---|:---:|---|
+| FR-32 | The system shall record every status change of a reservation or a resource with time, acting user (or SYSTEM), old status and new status. | M | ST, P2 |
+| FR-33 | The Lab Manager shall be able to view the audit history of one reservation or one resource. | S | ST |
+
+### 4.9 Extensions (specified, not implemented)
+
+| ID | Requirement | Pr. | Source |
+|---|---|:---:|---|
+| FR-34 | A user shall be able to join a waiting list for a busy interval and get the reservation when it becomes free. | C | LB |
+| FR-35 | At login, the system shall remind a user of reservations that end within the next hour. | C | CQ |
+| FR-36 | The Lab Manager shall be able to define kits; reserving a kit reserves all its items. | C | CQ |
+| FR-37 | Staff shall be able to create a weekly recurring room reservation for up to one semester. | C | ST |
+| FR-38 | The Lab Manager shall be able to produce a monthly usage report per resource. | C | ST |
+| FR-39 | The Lab Manager shall be able to define blackout periods (e.g. holidays) in which no reservation may start. | C | LB |
+| FR-40 | Web or mobile interface. | W | — |
+| FR-41 | E-mail or SMS notifications. | W | — |
+| FR-42 | Barcode or RFID scanning at the desk. | W | — |
+| FR-43 | Monetary fines and payments. | W | — |
+| FR-44 | Long-term custody of an item without an end date. | W | CQ |
+
+Summary: 29 Must, 4 Should, 6 Could, 5 Won't.
 
 ---
 
