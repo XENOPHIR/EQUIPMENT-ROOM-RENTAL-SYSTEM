@@ -1,0 +1,25 @@
+# PYTHON
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# TESTS / COVERAGE
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# LOCAL DATA
+*.db
+*.sqlite3
+!docs/**/*.db
+
+# EDITORS / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
