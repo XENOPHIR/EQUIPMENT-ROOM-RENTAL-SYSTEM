@@ -5,6 +5,7 @@
 |---|---|---|---|
 | 0.1 | 29.11.2026 | Murad Babayev | Introduction, scope, stakeholders, existing systems |
 | 0.2 | 29.11.2026 | Murad Babayev | Business rules, roles, functional requirements |
+| 0.3 | 29.11.2026 | Murad Babayev | Acceptance criteria, exact time boundaries in FR-24, FR-26, FR-27 |
 
 ---
 
@@ -171,15 +172,15 @@ the other starts) do not overlap.
 |---|---|:---:|---|
 | FR-22 | The Lab Manager shall be able to list all PENDING reservations ordered by start time. | M | T |
 | FR-23 | The Lab Manager shall be able to approve a PENDING reservation (status APPROVED) or reject it (status REJECTED). A rejection requires a reason of at least 5 characters. | M | T, LB |
-| FR-24 | The system shall change a PENDING reservation to EXPIRED when its start time passes without a decision. | M | A-05 |
+| FR-24 | The system shall change a PENDING reservation to EXPIRED when the current time reaches its start time without a decision. | M | A-05 |
 
 ### 4.7 Check-out and return
 
 | ID | Requirement | Pr. | Source |
 |---|---|:---:|---|
 | FR-25 | The Lab Manager shall be able to check out an APPROVED reservation only from start − BR-10 until start + BR-07, and only if the resource is AVAILABLE; the status becomes CHECKED_OUT. | M | CQ, P2 |
-| FR-26 | The system shall change an APPROVED reservation to NO_SHOW when it is not checked out by start + BR-07; the interval becomes free again. | M | LB |
-| FR-27 | The system shall change a CHECKED_OUT reservation to OVERDUE when its end time passes. | M | CQ, P3 |
+| FR-26 | The system shall change an APPROVED reservation to NO_SHOW when the current time is later than start + BR-07 and the item was not checked out; the interval becomes free again. | M | LB |
+| FR-27 | The system shall change a CHECKED_OUT reservation to OVERDUE when the current time is later than its end time. | M | CQ, P3 |
 | FR-28 | The Lab Manager shall be able to record the return of a CHECKED_OUT or OVERDUE reservation with the condition OK or DAMAGED; the status becomes RETURNED and the return is marked late when it happens after the end time. | M | T, CQ, P3 |
 | FR-29 | When the condition is DAMAGED, the system shall require a damage description, store a damage report and set the resource status to MAINTENANCE. | M | T, CQ, P4 |
 | FR-30 | When a resource becomes MAINTENANCE or RETIRED, the system shall cancel all its PENDING and APPROVED reservations that have not started, with the reason "resource unavailable". | M | CQ, P4 |
@@ -209,6 +210,97 @@ the other starts) do not overlap.
 | FR-44 | Long-term custody of an item without an end date. | W | CQ |
 
 Summary: 29 Must, 4 Should, 6 Could, 5 Won't.
+
+---
+
+## 5. ACCEPTANCE CRITERIA
+
+Every Must and Should requirement has acceptance criteria. Times are examples on one day unless a date
+is given; "now" is the time when the command runs. Interval limits are inclusive where the text says
+"exactly".
+
+### 5.1 Accounts and access
+- **FR-01**
+  - AC-01.1 Given user S1 with PIN 1234, when S1 logs in with 1234, a session starts and the role STUDENT is shown.
+  - AC-01.2 When S1 logs in with 9999, the message is "invalid user ID or PIN" (it does not say which part is wrong) and no session starts.
+- **FR-02**
+  - AC-02.1 After 2 failed attempts, the 3rd failure locks S1; the correct PIN within the next 5 minutes is refused with "locked until HH:MM".
+  - AC-02.2 After exactly 5 minutes the correct PIN is accepted and the failure counter is reset.
+- **FR-03**
+  - AC-03.1 A Student who runs "approve" gets "not allowed for role STUDENT" and no data changes.
+  - AC-03.2 Every function of Section 4.2 is accepted for each role marked ✔ and refused for each role marked —.
+- **FR-04**
+  - AC-04.1 Registering the user ID S100 a second time is refused with "user ID already exists".
+  - AC-04.2 A PIN with 3 or 7 digits, or with letters, is refused; a new user can log in with a valid initial PIN.
+
+### 5.2 Resource catalogue
+- **FR-05** — AC-05.1 A resource without a name, or with a type other than EQUIPMENT / ROOM, is refused.
+- **FR-06**
+  - AC-06.1 AVAILABLE → MAINTENANCE → AVAILABLE is allowed; any change from RETIRED is refused.
+  - AC-06.2 Every status change creates one audit entry (FR-32).
+- **FR-07** — AC-07.1 The filter type = ROOM returns only rooms; status = AVAILABLE returns no MAINTENANCE or RETIRED resource.
+- **FR-08**
+  - AC-08.1 Given S1 holds camera C1 from 10:00 to 12:00, Student S2 sees "10:00–12:00 Busy" for C1 without S1's ID; the Lab Manager sees S1.
+  - AC-08.2 CANCELLED, REJECTED, EXPIRED, NO_SHOW and RETURNED reservations are not shown as busy.
+
+### 5.3 Reservations
+- **FR-09** — AC-09.1 A valid request creates exactly one reservation with a new ID and the requester as owner.
+- **FR-10**
+  - AC-10.1 With an APPROVED reservation 10:00–12:00, a request 11:00–13:00 is refused (FR-10); 09:00–10:00 and 12:00–14:00 are accepted.
+  - AC-10.2 A CANCELLED reservation 10:00–12:00 does not block a new request 10:00–12:00.
+- **FR-11** — AC-11.1 Now 10:00: a start at 10:59 is refused (BR-01); a start at 11:00 is accepted.
+- **FR-12** — AC-12.1 Now 01.12 10:00: a Student start at 15.12 10:00 is accepted, at 15.12 10:01 refused (BR-02); a Staff start at 31.12 10:00 is accepted, at 31.12 10:01 refused.
+- **FR-13**
+  - AC-13.1 ROOM: 29 min refused (BR-03); 30 min and exactly 4 h accepted; 4 h 1 min refused (BR-04).
+  - AC-13.2 EQUIPMENT: Student 72 h accepted, 72 h 1 min refused (BR-05); Staff 168 h accepted, 168 h 1 min refused.
+- **FR-14**
+  - AC-14.1 A Student with 2 active reservations is refused a 3rd (BR-06); with 1 active and 1 CANCELLED the request is accepted.
+  - AC-14.2 A Staff member with 5 active reservations is refused a 6th.
+- **FR-15** — AC-15.1 For a resource with minimum role Staff, a Student request is refused (FR-15) and a Staff request is accepted.
+- **FR-16** — AC-16.1 A request for a resource in MAINTENANCE or RETIRED is refused (FR-16).
+- **FR-17** — AC-17.1 Decision table:
+
+  | Resource requires approval | Requester | Initial status |
+  |---|---|---|
+  | yes | Student | PENDING |
+  | yes | Staff | APPROVED |
+  | no | Student | APPROVED |
+  | no | Staff | APPROVED |
+
+- **FR-18** — AC-18.1 A request that breaks BR-01 and BR-04 at the same time lists both IDs with their limits ("60 min", "4 h").
+- **FR-19**
+  - AC-19.1 The owner cancels an APPROVED reservation before its start → CANCELLED.
+  - AC-19.2 Cancelling after the start, cancelling another user's reservation, or cancelling a CHECKED_OUT reservation is refused.
+- **FR-20** — AC-20.1 The list contains only the user's own reservations, newest first; a REJECTED one shows its reason.
+- **FR-21**
+  - AC-21.1 Student S1 returned an item late at 01.12 10:00: a request at 08.12 09:59 is refused (BR-08), a request at 08.12 10:00 is accepted.
+  - AC-21.2 A late return by a Staff member creates no block.
+
+### 5.4 Approval
+- **FR-22** — AC-22.1 PENDING reservations starting at 12:00, 09:00 and 10:00 are listed as 09:00, 10:00, 12:00; APPROVED ones are not listed.
+- **FR-23**
+  - AC-23.1 Approve → APPROVED. Reject with the reason "busy" (4 characters) is refused; reject with "lens is broken" → REJECTED with that reason.
+  - AC-23.2 Approving or rejecting a reservation that is not PENDING is refused.
+- **FR-24** — AC-24.1 A PENDING reservation starting at 10:00 is still PENDING at 09:59 and EXPIRED at 10:00; the audit entry shows the actor SYSTEM.
+
+### 5.5 Check-out and return
+- **FR-25**
+  - AC-25.1 APPROVED reservation starting at 10:00: check-out at 09:44 is refused (BR-10); at 09:45 and at 10:30 it is accepted → CHECKED_OUT.
+  - AC-25.2 Check-out is refused when the resource is not AVAILABLE.
+- **FR-26** — AC-26.1 Reservation 10:00–14:00, not checked out: at 10:30 the status is APPROVED; at 10:31 it is NO_SHOW, and a new request for 11:45–12:45 is accepted.
+- **FR-27** — AC-27.1 CHECKED_OUT, end 12:00: at 12:00 the status is CHECKED_OUT; at 12:01 it is OVERDUE.
+- **FR-28**
+  - AC-28.1 Return at 11:50 (end 12:00) → RETURNED, not late. Return at 12:20 of an OVERDUE reservation → RETURNED, late.
+  - AC-28.2 Recording a return for an APPROVED (not checked out) reservation is refused.
+- **FR-29**
+  - AC-29.1 Condition DAMAGED without a description is refused.
+  - AC-29.2 DAMAGED with "screen cracked" stores a damage report and sets the resource to MAINTENANCE.
+- **FR-30** — AC-30.1 Resource set to MAINTENANCE at 09:00: its APPROVED reservation at 10:00 and PENDING reservation at 14:00 become CANCELLED with "resource unavailable"; its CHECKED_OUT reservation stays CHECKED_OUT.
+- **FR-31** — AC-31.1 A PENDING reservation whose start passed while the program was closed is shown as EXPIRED in the first command after start-up, without any manual action.
+
+### 5.6 Audit
+- **FR-32** — AC-32.1 Every status change in FR-06, FR-17, FR-19, FR-23 – FR-30 creates exactly one audit entry with time, actor (user ID or SYSTEM), old and new status.
+- **FR-33** — AC-33.1 The Lab Manager sees the history of a reservation in time order; a Student who asks for it is refused (FR-03).
 
 ---
 
