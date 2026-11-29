@@ -25,7 +25,7 @@ tests/     automated tests
 
 | Part | Document | Status |
 |---|---|---|
-| A | [Requirements specification](docs/01-REQUIREMENTS-SPECIFICATION.md) | in progress |
+| A | [Requirements specification](docs/01-REQUIREMENTS-SPECIFICATION.md) | v1.0 done |
 | B | Analysis and design models | planned |
 | C | Test plan and test report | planned |
 | D | Traceability matrix | planned |
