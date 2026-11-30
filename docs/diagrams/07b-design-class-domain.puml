@@ -1,0 +1,211 @@
+@startuml 07b-design-class-domain
+!include _style.iuml
+set separator none
+hide empty members
+title ERRS - Design classes (2/2): domain, rules, clock and repositories
+
+package "errs.domain" {
+  class Reservation <<dataclass>> {
+    + reservation_id : int
+    + user_id : str
+    + resource_id : str
+    + start : datetime
+    + end : datetime
+    + status : ReservationStatus
+    + created_at : datetime
+    + decided_by : str
+    + decided_at : datetime
+    + status_reason : str
+    + checked_out_at : datetime
+    + returned_at : datetime
+    + return_condition : Condition
+    + overlaps(start, end) : bool
+    + is_active() : bool
+    + is_late() : bool
+    + move_to(new_status) : None
+  }
+  class ReservationLifecycle <<State: transition table>> {
+    - TRANSITIONS : dict
+    + {static} allowed(old, new) : bool
+    + {static} check(old, new) : None
+  }
+  class User <<dataclass>> {
+    + user_id : str
+    + full_name : str
+    + role : Role
+    + pin_salt : str
+    + pin_hash : str
+    + failed_logins : int
+    + locked_until : datetime
+  }
+  class Resource <<dataclass>> {
+    + resource_id : str
+    + name : str
+    + type : ResourceType
+    + category : str
+    + location : str
+    + requires_approval : bool
+    + min_role : Role
+    + status : ResourceStatus
+  }
+  class DamageReport <<dataclass>> {
+    + report_id : int
+    + reservation_id : int
+    + reported_by : str
+    + description : str
+    + reported_at : datetime
+  }
+  class AuditEntry <<dataclass>> {
+    + entry_id : int
+    + at : datetime
+    + actor_id : str
+    + reservation_id : int
+    + resource_id : str
+    + old_status : str
+    + new_status : str
+  }
+  abstract class RolePolicy <<Strategy>> {
+    + horizon : timedelta
+    + max_equipment_length : timedelta
+    + max_active : int
+    + late_return_block : timedelta
+    + may_book(resource) : bool
+    + needs_approval(resource) : bool
+    + {static} for_role(role) : RolePolicy
+  }
+  class StudentPolicy
+  class StaffPolicy
+  enum Role <<enumeration>> {
+    STUDENT
+    STAFF
+    LAB_MANAGER
+  }
+  enum ReservationStatus <<enumeration>> {
+    PENDING, APPROVED, REJECTED
+    CANCELLED, EXPIRED, CHECKED_OUT
+    NO_SHOW, OVERDUE, RETURNED
+  }
+  enum ResourceStatus <<enumeration>> {
+    AVAILABLE, MAINTENANCE, RETIRED
+  }
+  enum ResourceType <<enumeration>> {
+    EQUIPMENT, ROOM
+  }
+  enum Condition <<enumeration>> {
+    OK, DAMAGED
+  }
+}
+
+package "errs.rules" {
+  interface Rule <<rule object>> {
+    + rule_id : str
+    + check(ctx) : Violation
+  }
+  class BookingRules {
+    - rules : list[Rule]
+    + check(ctx) : list[Violation]
+  }
+  class BookingContext <<dataclass>> {
+    + user : User
+    + resource : Resource
+    + start : datetime
+    + end : datetime
+    + now : datetime
+    + policy : RolePolicy
+    + active_count : int
+    + blocking : list[Reservation]
+    + last_late_return : datetime
+  }
+  class Violation <<dataclass>> {
+    + rule_id : str
+    + message : str
+  }
+}
+
+package "errs.clock" {
+  interface Clock <<injected>> {
+    + now() : datetime
+  }
+  class SystemClock
+  class FixedClock {
+    + set(moment) : None
+    + advance(delta) : None
+  }
+}
+
+package "errs.repositories" {
+  abstract class Repository <<Repository>> {
+    # db : Database
+  }
+  class Database {
+    - conn : Connection
+    + transaction() : ContextManager
+    + init_schema() : None
+  }
+  class UserRepository {
+    + get(user_id) : User
+    + add(user) : None
+    + save_login_state(user) : None
+  }
+  class ResourceRepository {
+    + get(resource_id) : Resource
+    + add(resource) : None
+    + list(type, category, status) : list[Resource]
+    + set_status(resource_id, status) : None
+  }
+  class ReservationRepository {
+    + get(reservation_id) : Reservation
+    + add(reservation) : int
+    + update(reservation) : None
+    + blocking(resource_id, start, end) : list[Reservation]
+    + active_count(user_id) : int
+    + by_user(user_id) : list[Reservation]
+    + pending() : list[Reservation]
+    + to_expire(now) : list[Reservation]
+    + to_no_show(now) : list[Reservation]
+    + to_overdue(now) : list[Reservation]
+    + not_started(resource_id, now) : list[Reservation]
+    + on_loan(resource_id) : Reservation
+    + last_late_return(user_id) : datetime
+  }
+  class DamageReportRepository {
+    + add(report) : int
+  }
+  class AuditRepository {
+    + add(entry) : int
+    + for_reservation(reservation_id) : list[AuditEntry]
+    + for_resource(resource_id) : list[AuditEntry]
+  }
+}
+
+Reservation ..> ReservationLifecycle : move_to() asks
+RolePolicy <|-- StudentPolicy
+RolePolicy <|-- StaffPolicy
+BookingRules o-- "1..*" Rule
+Rule ..> BookingContext : reads
+Rule ..> Violation : returns
+BookingContext --> "1" RolePolicy
+Clock <|.. SystemClock
+Clock <|.. FixedClock
+Repository <|-- UserRepository
+Repository <|-- ResourceRepository
+Repository <|-- ReservationRepository
+Repository <|-- DamageReportRepository
+Repository <|-- AuditRepository
+Repository --> "1" Database
+UserRepository ..> User : maps
+ResourceRepository ..> Resource : maps
+ReservationRepository ..> Reservation : maps
+DamageReportRepository ..> DamageReport : maps
+AuditRepository ..> AuditEntry : maps
+
+note bottom of BookingRules
+  8 rule objects, each with its ID:
+  ResourceAvailable FR-16, MinimumRole FR-15,
+  LateReturnBlock FR-21, LeadTime FR-11,
+  Horizon FR-12, Length FR-13,
+  ActiveLimit FR-14, NoOverlap FR-10.
+  All rules run, so a refusal lists
+  every violated rule (FR-18).
+end note
+@enduml

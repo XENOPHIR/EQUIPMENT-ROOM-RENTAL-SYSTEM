@@ -1,0 +1,112 @@
+@startuml 07a-design-class-application
+!include _style.iuml
+set separator none
+hide empty members
+title ERRS - Design classes (1/2): presentation and application layer
+
+package "errs.cli" {
+  class ConsoleApp {
+    - console : Console
+    - session : Session
+    - updater : StatusUpdater
+    + run() : None
+    - login_screen() : None
+    - borrower_menu() : None
+    - manager_menu() : None
+    - run_command(command) : None
+  }
+}
+
+package "errs.services" {
+  abstract class BaseService {
+    # db : Database
+    # audit : AuditRepository
+    # clock : Clock
+    # require(session, *roles) : None
+    # record(actor, entity, old, new) : None
+  }
+  class AuthService {
+    - users : UserRepository
+    + login(user_id, pin) : Session
+    + register_user(session, user_id, full_name, role, pin) : User
+    - verify_pin(user, pin) : bool
+  }
+  class CatalogService {
+    - resources : ResourceRepository
+    - reservations : ReservationRepository
+    + list_resources(session, type, category, status) : list[Resource]
+    + schedule(session, resource_id, day) : list[Slot]
+    + add_resource(session, resource) : None
+    + change_status(session, resource_id, status) : int
+  }
+  class ReservationService {
+    - reservations : ReservationRepository
+    - resources : ResourceRepository
+    - users : UserRepository
+    - rules : BookingRules
+    + request(session, resource_id, start, end) : Reservation
+    + cancel(session, reservation_id) : None
+    + my_reservations(session) : list[Reservation]
+    + pending(session) : list[Reservation]
+    + approve(session, reservation_id) : None
+    + reject(session, reservation_id, reason) : None
+  }
+  class DeskService {
+    - reservations : ReservationRepository
+    - resources : ResourceRepository
+    - damages : DamageReportRepository
+    - catalog : CatalogService
+    + check_out(session, reservation_id) : None
+    + record_return(session, reservation_id, condition, description) : Reservation
+  }
+  class StatusUpdater {
+    - reservations : ReservationRepository
+    + apply() : int
+  }
+  class AuditService {
+    + history(session, reservation_id, resource_id) : list[AuditEntry]
+  }
+  class Session <<dataclass>> {
+    + user_id : str
+    + role : Role
+  }
+  class Slot <<dataclass>> {
+    + start : datetime
+    + end : datetime
+    + label : str
+  }
+  class Refused <<exception>> {
+    + violations : list[Violation]
+  }
+}
+
+ConsoleApp --> AuthService
+ConsoleApp --> CatalogService
+ConsoleApp --> ReservationService
+ConsoleApp --> DeskService
+ConsoleApp --> AuditService
+ConsoleApp --> StatusUpdater : apply() before\nevery command
+ConsoleApp -[hidden]down- BaseService
+Refused -[hidden]right- Slot
+Slot -[hidden]right- Session
+BaseService <|-- AuthService
+BaseService <|-- CatalogService
+BaseService <|-- ReservationService
+BaseService <|-- DeskService
+BaseService <|-- StatusUpdater
+BaseService <|-- AuditService
+DeskService --> "1" CatalogService : change_status()\nfor FR-29, FR-30
+AuthService ..> Session : creates
+CatalogService ..> Slot : creates
+ReservationService ..> Refused : raises
+DeskService ..> Refused : raises
+
+note right of BaseService
+  <<Template for every command>>
+  require() checks the role (FR-03),
+  db.transaction() wraps the command (NFR-08),
+  record() writes the audit entry (FR-32).
+  Types such as UserRepository, BookingRules
+  and Clock are defined in diagram 2/2.
+end note
+@enduml

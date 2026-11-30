@@ -1,0 +1,91 @@
+@startuml 05-erd-logical
+!include _style.iuml
+hide circle
+title ERRS - ERD, logical (SQLite tables in 3NF; * = NOT NULL)
+
+entity "users" as users {
+  * user_id : TEXT <<PK>>
+  --
+  * full_name : TEXT
+  * role : TEXT <<CHECK>>
+  * pin_salt : TEXT
+  * pin_hash : TEXT
+  * failed_logins : INTEGER = 0
+  locked_until : TEXT
+}
+
+entity "resources" as resources {
+  * resource_id : TEXT <<PK>>
+  --
+  * name : TEXT
+  * type : TEXT <<CHECK>>
+  * category : TEXT
+  * location : TEXT
+  * requires_approval : INTEGER (0/1)
+  * min_role : TEXT <<CHECK>>
+  * status : TEXT <<CHECK>>
+}
+
+entity "reservations" as reservations {
+  * reservation_id : INTEGER <<PK>>
+  --
+  * user_id : TEXT <<FK users>>
+  * resource_id : TEXT <<FK resources>>
+  * start_at : TEXT
+  * end_at : TEXT
+  * status : TEXT <<CHECK>>
+  * created_at : TEXT
+  decided_by : TEXT <<FK users>>
+  decided_at : TEXT
+  status_reason : TEXT
+  checked_out_at : TEXT
+  returned_at : TEXT
+  return_condition : TEXT <<CHECK>>
+}
+
+entity "damage_reports" as damage_reports {
+  * report_id : INTEGER <<PK>>
+  --
+  * reservation_id : INTEGER <<FK, UNIQUE>>
+  * reported_by : TEXT <<FK users>>
+  * description : TEXT
+  * reported_at : TEXT
+}
+
+entity "audit_log" as audit_log {
+  * entry_id : INTEGER <<PK>>
+  --
+  * at : TEXT
+  actor_id : TEXT <<FK users>>
+  reservation_id : INTEGER <<FK>>
+  resource_id : TEXT <<FK>>
+  old_status : TEXT
+  * new_status : TEXT
+}
+
+users ||--o{ reservations : user_id
+resources ||--o{ reservations : resource_id
+users |o--o{ reservations : decided_by
+reservations ||-left-o| damage_reports : reservation_id
+users ||--o{ damage_reports : reported_by
+users |o--o{ audit_log : actor_id
+reservations |o--o{ audit_log : reservation_id
+resources |o--o{ audit_log : resource_id
+
+note as CHECKS
+  <b>CHECK constraints</b>
+  users.role IN (STUDENT, STAFF, LAB_MANAGER)
+  resources.type IN (EQUIPMENT, ROOM)
+  resources.min_role IN (STUDENT, STAFF)
+  resources.status IN (AVAILABLE, MAINTENANCE, RETIRED)
+  reservations.status IN (PENDING, APPROVED, REJECTED, CANCELLED,
+      EXPIRED, CHECKED_OUT, NO_SHOW, OVERDUE, RETURNED)
+  reservations: end_at > start_at
+  reservations.return_condition IN (OK, DAMAGED)
+  audit_log: exactly one of reservation_id, resource_id
+  <b>Other</b>
+  times = ISO 8601 text 'YYYY-MM-DD HH:MM'
+  audit_log.actor_id NULL = SYSTEM
+  INDEX reservations(resource_id, start_at) for FR-10 / NFR-01
+end note
+@enduml

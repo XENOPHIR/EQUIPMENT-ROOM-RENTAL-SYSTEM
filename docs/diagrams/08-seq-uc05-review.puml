@@ -1,0 +1,48 @@
+@startuml 08-seq-uc05-review
+!include _style.iuml
+autonumber
+hide footbox
+title UC-05 Review a pending reservation (FR-22, FR-23)
+
+actor "Lab Manager" as LM
+participant ":ConsoleApp" as CLI
+participant ":StatusUpdater" as UPD
+participant ":ReservationService" as RS
+participant ":ReservationRepository" as RVR
+participant "r : Reservation" as RV
+participant ":AuditRepository" as AR
+
+LM -> CLI : "Pending requests"
+CLI -> UPD : apply()  <<include UC-09>>\n(late requests are EXPIRED first)
+CLI -> RS : pending(session)
+RS -> RS : require(session, LAB_MANAGER) {FR-03}
+RS -> RVR : pending()
+RVR --> RS : PENDING reservations ordered by start {FR-22}
+RS --> CLI : list
+CLI --> LM : table
+LM -> CLI : reservation #id, decision
+CLI -> UPD : apply()
+alt approve
+  CLI -> RS : approve(session, reservation_id)
+  RS -> RVR : get(reservation_id)
+  RS -> RV : move_to(APPROVED)\n(ReservationLifecycle checks PENDING -> APPROVED)
+  RS -> RVR : update(r) with decided_by, decided_at
+  RS -> AR : add(entry: PENDING -> APPROVED)
+  RS --> CLI : done
+  CLI --> LM : "approved"
+else reject with a reason
+  CLI -> RS : reject(session, reservation_id, reason)
+  alt reason shorter than 5 characters
+    RS --> CLI : Refused("reason needs at least 5 characters") {FR-23}
+    CLI --> LM : message, nothing changed
+  else reason accepted
+    RS -> RVR : get(reservation_id)
+    RS -> RV : move_to(REJECTED)
+    RS -> RVR : update(r) with status_reason = reason
+    RS -> AR : add(entry: PENDING -> REJECTED)
+    RS --> CLI : done
+    CLI --> LM : "rejected"
+  end
+end
+note over RS, RV : if r is no longer PENDING (for example EXPIRED),\nmove_to() raises Refused("status is X") and nothing changes
+@enduml

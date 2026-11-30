@@ -1,0 +1,53 @@
+@startuml 08-seq-uc03-request
+!include _style.iuml
+autonumber
+hide footbox
+title UC-03 Request a reservation (FR-09 - FR-18, FR-21)
+
+actor Borrower as B
+participant ":ConsoleApp" as CLI
+participant ":StatusUpdater" as UPD
+participant ":ReservationService" as RS
+participant ":UserRepository" as UR
+participant ":ResourceRepository" as RR
+participant "RolePolicy" as POL <<Strategy>>
+participant ":ReservationRepository" as RVR
+participant ":BookingRules" as BR
+participant ":AuditRepository" as AR
+
+B -> CLI : resource ID, date, start, end
+CLI -> UPD : apply()  <<include UC-09>>
+CLI -> RS : request(session, resource_id, start, end)
+activate RS
+RS -> RS : require(session, STUDENT, STAFF) {FR-03}
+note right of RS : one database transaction {NFR-08}
+RS -> UR : get(session.user_id)
+UR --> RS : user
+RS -> RR : get(resource_id)
+RR --> RS : resource or None
+alt unknown resource ID
+  RS --> CLI : Refused("unknown resource")
+  CLI --> B : message
+else resource found
+  RS -> POL : for_role(user.role)
+  POL --> RS : StudentPolicy or StaffPolicy
+  RS -> RVR : active_count(user_id)
+  RS -> RVR : blocking(resource_id, start, end)
+  RS -> RVR : last_late_return(user_id)
+  RS -> BR : check(BookingContext)
+  BR --> RS : violations (all 8 rules run)
+  alt one or more violations
+    RS --> CLI : Refused(violations)
+    CLI --> B : ID and limit of every violated rule {FR-18}
+  else no violation
+    RS -> POL : needs_approval(resource) {FR-17}
+    POL --> RS : true or false
+    RS -> RVR : add(reservation: PENDING or APPROVED)
+    RVR --> RS : reservation_id
+    RS -> AR : add(entry: - -> PENDING / APPROVED) {FR-32}
+    RS --> CLI : reservation
+    CLI --> B : "Reservation #id is PENDING / APPROVED"
+  end
+end
+deactivate RS
+@enduml

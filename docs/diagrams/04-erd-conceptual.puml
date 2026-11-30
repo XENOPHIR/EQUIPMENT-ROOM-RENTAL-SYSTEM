@@ -1,0 +1,50 @@
+@startuml 04-erd-conceptual
+!include _style.iuml
+hide circle
+title ERRS - ERD, conceptual (crow's foot notation)
+
+entity "USER" as U {
+  * user ID
+  --
+  full name
+  role
+}
+
+entity "RESOURCE" as R {
+  * resource ID
+  --
+  name
+  type, category
+  location
+  status
+}
+
+entity "RESERVATION" as RV {
+  * reservation number
+  --
+  start, end
+  status
+}
+
+entity "DAMAGE REPORT" as D {
+  * report number
+  --
+  description
+}
+
+entity "AUDIT ENTRY" as A {
+  * entry number
+  --
+  time
+  old status, new status
+}
+
+U ||--o{ RV : makes
+R ||--o{ RV : "is reserved by"
+U |o--o{ RV : decides
+RV ||-left-o| D : "results in"
+U ||--o{ D : records
+U |o--o{ A : "acts in"
+RV |o--o{ A : "is logged in"
+R |o--o{ A : "is logged in"
+@enduml

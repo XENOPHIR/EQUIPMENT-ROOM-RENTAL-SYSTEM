@@ -1,0 +1,105 @@
+@startuml 02-domain-model
+!include _style.iuml
+hide empty methods
+hide circle
+title ERRS - Domain model (conceptual, no software details)
+
+class User {
+  user ID
+  full name
+  role
+  PIN
+  failed logins
+  locked until
+}
+
+class Resource {
+  resource ID
+  name
+  type
+  category
+  location
+  requires approval
+  minimum role
+  status
+}
+
+class Reservation {
+  start
+  end
+  status
+  status reason
+  created at
+  decided at
+  checked out at
+  returned at
+  return condition
+  /late
+}
+
+class DamageReport {
+  description
+  reported at
+}
+
+class AuditEntry {
+  time
+  old status
+  new status
+}
+
+enum Role <<enumeration>> {
+  Student
+  Staff
+  Lab Manager
+}
+
+enum ResourceType <<enumeration>> {
+  Equipment
+  Room
+}
+
+enum ResourceStatus <<enumeration>> {
+  Available
+  Maintenance
+  Retired
+}
+
+enum ReservationStatus <<enumeration>> {
+  Pending
+  Approved
+  Rejected
+  Cancelled
+  Expired
+  Checked out
+  No show
+  Overdue
+  Returned
+}
+
+User "1" -- "0..*" Reservation : makes >
+Resource "1" -- "0..*" Reservation : < is for
+User "0..1" -- "0..*" Reservation : decides >
+Reservation "1" -- "0..1" DamageReport : results in >
+User "1" -- "0..*" DamageReport : records >
+AuditEntry "0..*" -- "0..1" User : acting user >
+AuditEntry "0..*" -- "0..1" Reservation : about >
+AuditEntry "0..*" -- "0..1" Resource : about >
+
+User ..> Role
+Resource ..> ResourceType
+Resource ..> ResourceStatus
+Reservation ..> ReservationStatus
+
+note bottom of AuditEntry
+  No acting user = SYSTEM (time-based change).
+  Every entry is about exactly one
+  reservation or one resource.
+end note
+
+note right of Reservation
+  /late = returned after end (derived).
+  The limits in BR-01 - BR-10 depend
+  on the role of the user who makes it.
+end note
+@enduml

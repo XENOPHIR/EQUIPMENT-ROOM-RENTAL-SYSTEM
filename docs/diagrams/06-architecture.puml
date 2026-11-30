@@ -1,0 +1,60 @@
+@startuml 06-architecture
+!include _style.iuml
+title ERRS - Architecture overview (four layers, dependencies only point down)
+skinparam componentStyle rectangle
+
+actor "Student / Staff /\nLab Manager" as USR
+
+package "Presentation  -  errs.cli" as P {
+  [ConsoleApp\nmenus, input checks, rich tables] as CLI
+}
+
+package "Application  -  errs.services" as A {
+  [AuthService] as AUTH
+  [CatalogService] as CAT
+  [ReservationService] as RES
+  [DeskService] as DESK
+  [StatusUpdater] as UPD
+  [AuditService] as AUD
+}
+
+package "Domain  -  errs.domain, errs.rules, errs.clock" as D {
+  [Entities + enums\nUser, Resource, Reservation, ...] as ENT
+  [ReservationLifecycle\ntransition table] as LIFE
+  [RolePolicy\nStudentPolicy, StaffPolicy] as POL
+  [BookingRules\none object per rule] as RULES
+  [Clock\nSystemClock, FixedClock] as CLK
+}
+
+package "Infrastructure  -  errs.db, errs.repositories" as I {
+  [Repositories\nUser, Resource, Reservation,\nDamageReport, Audit] as REPO
+  [Database\none transaction per command] as DBM
+}
+
+database "SQLite file\nerrs.db" as SQL
+
+USR --> CLI : keyboard
+CLI --> A : calls one service\nmethod per command
+A --> D : uses rules, policies,\nlifecycle, clock
+A --> I : reads and writes\nthrough repositories
+I --> D : maps rows\nto entities
+DBM --> SQL : sqlite3
+
+' KEEP EACH LAYER IN ONE ROW
+AUTH -[hidden]right- CAT
+CAT -[hidden]right- RES
+RES -[hidden]right- DESK
+DESK -[hidden]right- UPD
+UPD -[hidden]right- AUD
+ENT -[hidden]right- LIFE
+LIFE -[hidden]right- POL
+POL -[hidden]right- RULES
+RULES -[hidden]right- CLK
+REPO -[hidden]right- DBM
+
+note bottom of D
+  No import of sqlite3 or rich here:
+  the business rules are tested with
+  FixedClock and an in-memory database.
+end note
+@enduml

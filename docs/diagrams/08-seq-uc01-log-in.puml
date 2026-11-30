@@ -1,0 +1,35 @@
+@startuml 08-seq-uc01-log-in
+!include _style.iuml
+autonumber
+hide footbox
+title UC-01 Log in (FR-01, FR-02, FR-03, NFR-05)
+
+actor "Student / Staff /\nLab Manager" as U
+participant ":ConsoleApp" as CLI
+participant ":AuthService" as AUTH
+participant ":UserRepository" as UR
+
+U -> CLI : user ID, PIN
+CLI -> AUTH : login(user_id, pin)
+activate AUTH
+AUTH -> UR : get(user_id)
+UR --> AUTH : user or None
+alt unknown user ID
+  AUTH --> CLI : Refused("invalid user ID or PIN")
+  CLI --> U : message
+else ID locked [now < locked_until]
+  AUTH --> CLI : Refused("ID locked until hh:mm") {FR-02}
+  CLI --> U : message
+else wrong PIN
+  AUTH -> AUTH : verify_pin(user, pin) = false
+  AUTH -> UR : save_login_state(user)\nfailed_logins + 1; 3rd failure: locked_until = now + 5 min
+  AUTH --> CLI : Refused("invalid user ID or PIN")
+  CLI --> U : same message (no hint which part was wrong)
+else PIN correct
+  AUTH -> AUTH : verify_pin(user, pin) = true\nPBKDF2-HMAC-SHA256 {NFR-05}
+  AUTH -> UR : save_login_state(user)\nfailed_logins = 0
+  AUTH --> CLI : Session(user_id, role)
+  CLI --> U : menu of the role {FR-03}
+end
+deactivate AUTH
+@enduml

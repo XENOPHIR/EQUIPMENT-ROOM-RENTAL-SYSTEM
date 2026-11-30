@@ -8,6 +8,7 @@
 | 0.3 | 29.11.2026 | Murad Babayev | Acceptance criteria, exact time boundaries in FR-24, FR-26, FR-27 |
 | 0.4 | 29.11.2026 | Murad Babayev | Non-functional requirements |
 | 1.0 | 29.11.2026 | Murad Babayev | Assumptions, constraints, open issues; first complete version |
+| 1.1 | 30.11.2026 | Murad Babayev | FR-25 + AC-25.3: check-out also needs the item back from the previous loan; OI-05 (gap found while modelling the check-out transition) |
 
 ---
 
@@ -180,7 +181,7 @@ the other starts) do not overlap.
 
 | ID | Requirement | Pr. | Source |
 |---|---|:---:|---|
-| FR-25 | The Lab Manager shall be able to check out an APPROVED reservation only from start − BR-10 until start + BR-07, and only if the resource is AVAILABLE; the status becomes CHECKED_OUT. | M | CQ, P2 |
+| FR-25 | The Lab Manager shall be able to check out an APPROVED reservation only from start − BR-10 until start + BR-07, only if the resource is AVAILABLE, and only if no other reservation of the same resource is CHECKED_OUT or OVERDUE (the item is back from the previous loan); the status becomes CHECKED_OUT. | M | CQ, P2 |
 | FR-26 | The system shall change an APPROVED reservation to NO_SHOW when the current time is later than start + BR-07 and the item was not checked out; the interval becomes free again. | M | LB |
 | FR-27 | The system shall change a CHECKED_OUT reservation to OVERDUE when the current time is later than its end time. | M | CQ, P3 |
 | FR-28 | The Lab Manager shall be able to record the return of a CHECKED_OUT or OVERDUE reservation with the condition OK or DAMAGED; the status becomes RETURNED and the return is marked late when it happens after the end time. | M | T, CQ, P3 |
@@ -289,6 +290,7 @@ is given; "now" is the time when the command runs. Interval limits are inclusive
 - **FR-25**
   - AC-25.1 APPROVED reservation starting at 10:00: check-out at 09:44 is refused (BR-10); at 09:45 and at 10:30 it is accepted → CHECKED_OUT.
   - AC-25.2 Check-out is refused when the resource is not AVAILABLE.
+  - AC-25.3 Reservation A (10:00–12:00) is OVERDUE at 12:10: check-out of reservation B (12:00–13:00) at 12:10 is refused with "item still on loan (FR-25)"; after A is returned at 12:15, B is checked out at 12:20.
 - **FR-26** — AC-26.1 Reservation 10:00–14:00, not checked out: at 10:30 the status is APPROVED; at 10:31 it is NO_SHOW, and a new request for 11:45–12:45 is accepted.
 - **FR-27** — AC-27.1 CHECKED_OUT, end 12:00: at 12:00 the status is CHECKED_OUT; at 12:01 it is OVERDUE.
 - **FR-28**
@@ -358,6 +360,7 @@ is given; "now" is the time when the command runs. Interval limits are inclusive
 | OI-02 | How long should audit entries and personal data be kept? | Kept without limit; retention period to be agreed with the data protection officer. |
 | OI-03 | Do rooms need a buffer time between bookings (cleaning, setup)? | Back-to-back bookings are allowed (Appendix A, finding 15). |
 | OI-04 | Should a no-show count like a late return for the booking block (FR-21)? | No; only late returns create a block. |
+| OI-05 | The next borrower cannot collect an item while the previous borrower is late (FR-25 v1.1). What happens to his reservation? | It can be checked out as soon as the item is back, until start + BR-07; after that it becomes NO_SHOW, which has no penalty (OI-04). |
 
 ---
 

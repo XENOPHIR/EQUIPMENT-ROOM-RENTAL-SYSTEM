@@ -1,0 +1,47 @@
+@startuml 08-seq-uc09-time
+!include _style.iuml
+autonumber
+hide footbox
+title UC-09 Apply time-based status changes (FR-24, FR-26, FR-27, FR-31)
+
+participant ":ConsoleApp" as CLI
+participant ":StatusUpdater" as UPD
+participant ":Clock" as CLK <<injected>>
+participant ":ReservationRepository" as RVR
+participant "r : Reservation" as RV
+participant ":AuditRepository" as AR
+
+note over CLI : trigger: any command is started {FR-31}\n(secondary actor Time)
+CLI -> UPD : apply()
+activate UPD
+UPD -> CLK : now()
+CLK --> UPD : now (whole minutes)
+UPD -> RVR : to_expire(now)
+RVR --> UPD : PENDING with start <= now
+loop each r
+  UPD -> RV : move_to(EXPIRED) {FR-24}
+  UPD -> RVR : update(r)
+  UPD -> AR : add(entry: actor SYSTEM, PENDING -> EXPIRED)
+end
+UPD -> RVR : to_no_show(now)
+RVR --> UPD : APPROVED with start + 30 min < now
+loop each r
+  UPD -> RV : move_to(NO_SHOW) {FR-26}
+  UPD -> RVR : update(r)
+  UPD -> AR : add(entry: actor SYSTEM, APPROVED -> NO_SHOW)
+end
+UPD -> RVR : to_overdue(now)
+RVR --> UPD : CHECKED_OUT with end < now
+loop each r
+  UPD -> RV : move_to(OVERDUE) {FR-27}
+  UPD -> RVR : update(r)
+  UPD -> AR : add(entry: actor SYSTEM, CHECKED_OUT -> OVERDUE)
+end
+alt a database write fails
+  UPD -> UPD : roll back the whole run {NFR-08}
+  UPD --> CLI : error, the command is aborted
+else all changes written
+  UPD --> CLI : number of changes
+end
+deactivate UPD
+@enduml

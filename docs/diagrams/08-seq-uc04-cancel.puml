@@ -1,0 +1,45 @@
+@startuml 08-seq-uc04-cancel
+!include _style.iuml
+autonumber
+hide footbox
+title UC-04 View and cancel own reservations (FR-19, FR-20)
+
+actor Borrower as B
+participant ":ConsoleApp" as CLI
+participant ":StatusUpdater" as UPD
+participant ":ReservationService" as RS
+participant ":ReservationRepository" as RVR
+participant "r : Reservation" as RV
+participant "ReservationLifecycle" as LC <<State table>>
+participant ":AuditRepository" as AR
+
+B -> CLI : "My reservations"
+CLI -> UPD : apply()  <<include UC-09>>
+CLI -> RS : my_reservations(session)
+RS -> RVR : by_user(user_id)
+RVR --> RS : reservations
+RS --> CLI : reservations
+CLI --> B : table with status and reject reason {FR-20}
+B -> CLI : cancel reservation #id
+CLI -> UPD : apply()
+CLI -> RS : cancel(session, reservation_id)
+activate RS
+RS -> RVR : get(reservation_id)
+RVR --> RS : r or None
+alt not found or not own reservation
+  RS --> CLI : Refused("not your reservation")
+  CLI --> B : message
+else r.status not PENDING / APPROVED, or now >= r.start
+  RS --> CLI : Refused("cannot cancel: status X / already started") {FR-19}
+  CLI --> B : message
+else cancellation allowed
+  RS -> RV : move_to(CANCELLED)
+  RV -> LC : check(r.status, CANCELLED)
+  LC --> RV : allowed
+  RS -> RVR : update(r)
+  RS -> AR : add(entry: old -> CANCELLED) {FR-32}
+  RS --> CLI : done
+  CLI --> B : "Reservation #id cancelled"
+end
+deactivate RS
+@enduml

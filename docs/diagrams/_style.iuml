@@ -1,0 +1,66 @@
+' COMMON LOOK FOR ALL ERRS DIAGRAMS (INCLUDED BY EVERY .PUML FILE)
+skinparam dpi 130
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam titleFontSize 15
+skinparam titleFontStyle bold
+skinparam roundCorner 8
+skinparam arrowColor #37474F
+skinparam arrowFontSize 11
+skinparam arrowFontColor #263238
+skinparam noteBackgroundColor #FFFDE7
+skinparam noteBorderColor #A1887F
+skinparam noteFontSize 11
+skinparam classAttributeIconSize 0
+skinparam stereotypeFontSize 10
+
+skinparam actor {
+  BorderColor #37474F
+  BackgroundColor #FFFFFF
+}
+skinparam usecase {
+  BackgroundColor #E8F6F8
+  BorderColor #37474F
+}
+skinparam rectangle {
+  BorderColor #37474F
+  FontStyle bold
+}
+skinparam class {
+  BackgroundColor #F4FBFC
+  BorderColor #37474F
+  HeaderBackgroundColor #DDF1F4
+}
+skinparam entity {
+  BackgroundColor #F4FBFC
+  BorderColor #37474F
+}
+skinparam state {
+  BackgroundColor #E8F6F8
+  BorderColor #37474F
+  FontStyle bold
+}
+skinparam package {
+  BorderColor #546E7A
+  FontStyle bold
+}
+skinparam component {
+  BackgroundColor #E8F6F8
+  BorderColor #37474F
+}
+skinparam database {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+}
+skinparam sequence {
+  ParticipantBackgroundColor #E8F6F8
+  ParticipantBorderColor #37474F
+  ActorBorderColor #37474F
+  ActorBackgroundColor #FFFFFF
+  LifeLineBorderColor #90A4AE
+  GroupBackgroundColor #ECEFF1
+  GroupBorderColor #78909C
+  BoxBorderColor #90A4AE
+}
