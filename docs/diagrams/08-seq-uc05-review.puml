@@ -44,5 +44,5 @@ else reject with a reason
     CLI --> LM : "rejected"
   end
 end
-note over RS, RV : if r is no longer PENDING (for example EXPIRED),\nmove_to() raises Refused("status is X") and nothing changes
+note over RS, RV : if r is no longer PENDING (for example EXPIRED), move_to() raises\nIllegalTransition; the service reports Refused("status is X") and nothing changes
 @enduml

@@ -29,6 +29,7 @@ package "errs.domain" {
     + {static} allowed(old, new) : bool
     + {static} check(old, new) : None
   }
+  class IllegalTransition <<exception>>
   class User <<dataclass>> {
     + user_id : str
     + full_name : str
@@ -170,6 +171,7 @@ package "errs.repositories" {
   }
   class DamageReportRepository {
     + add(report) : int
+    + for_reservation(reservation_id) : DamageReport
   }
   class AuditRepository {
     + add(entry) : int
@@ -179,6 +181,7 @@ package "errs.repositories" {
 }
 
 Reservation ..> ReservationLifecycle : move_to() asks
+ReservationLifecycle ..> IllegalTransition : raises
 RolePolicy <|-- StudentPolicy
 RolePolicy <|-- StaffPolicy
 BookingRules o-- "1..*" Rule
@@ -198,6 +201,14 @@ ResourceRepository ..> Resource : maps
 ReservationRepository ..> Reservation : maps
 DamageReportRepository ..> DamageReport : maps
 AuditRepository ..> AuditEntry : maps
+
+note left of RolePolicy
+  Values that are the same for every role
+  are constants in errs.domain: LEAD_TIME BR-01,
+  MIN_LENGTH BR-03, MAX_ROOM_LENGTH BR-04,
+  CHECKOUT_GRACE BR-07, LOGIN_LOCK BR-09,
+  EARLY_CHECKOUT BR-10.
+end note
 
 note bottom of BookingRules
   8 rule objects, each with its ID:
