@@ -1,0 +1,43 @@
+@startuml 08-seq-uc06-check-out
+!include _style.iuml
+autonumber
+hide footbox
+title UC-06 Check out a resource (FR-25 v1.1, BR-07, BR-10)
+
+actor "Lab Manager" as LM
+participant ":ConsoleApp" as CLI
+participant ":StatusUpdater" as UPD
+participant ":DeskService" as DS
+participant ":ReservationRepository" as RVR
+participant ":ResourceRepository" as RR
+participant "r : Reservation" as RV
+participant ":AuditRepository" as AR
+
+LM -> CLI : "Check out" + reservation ID
+CLI -> UPD : apply()  <<include UC-09>>\n(too late = already NO_SHOW)
+CLI -> DS : check_out(session, reservation_id)
+activate DS
+DS -> DS : require(session, LAB_MANAGER) {FR-03}
+DS -> RVR : get(reservation_id)
+RVR --> DS : r
+DS -> RR : get(r.resource_id)
+RR --> DS : resource
+DS -> RVR : on_loan(r.resource_id)
+RVR --> DS : CHECKED_OUT / OVERDUE reservation or None
+alt r.status is not APPROVED
+  DS --> CLI : Refused("status is X")
+else now < r.start - 15 min
+  DS --> CLI : Refused("too early, earliest hh:mm") {BR-10}
+else resource status is not AVAILABLE
+  DS --> CLI : Refused("resource in MAINTENANCE") {FR-25}
+else another reservation still has the item
+  DS --> CLI : Refused("item still on loan") {FR-25, AC-25.3}
+else all checks pass
+  DS -> RV : move_to(CHECKED_OUT), checked_out_at = now
+  DS -> RVR : update(r)
+  DS -> AR : add(entry: APPROVED -> CHECKED_OUT) {FR-32}
+  DS --> CLI : done
+  CLI --> LM : "handed out, due back hh:mm"
+end
+deactivate DS
+@enduml

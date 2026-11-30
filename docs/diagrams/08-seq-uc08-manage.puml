@@ -1,0 +1,61 @@
+@startuml 08-seq-uc08-manage
+!include _style.iuml
+autonumber
+hide footbox
+title UC-08 Manage resources and users (FR-04, FR-05, FR-06, FR-30)
+
+actor "Lab Manager" as LM
+participant ":ConsoleApp" as CLI
+participant ":StatusUpdater" as UPD
+participant ":AuthService" as AUTH
+participant ":CatalogService" as CAT
+participant ":UserRepository" as UR
+participant ":ResourceRepository" as RR
+participant ":ReservationRepository" as RVR
+participant ":AuditRepository" as AR
+
+group Register a user {FR-04}
+  LM -> CLI : user ID, full name, role, PIN
+  CLI -> UPD : apply()  <<include UC-09>>
+  CLI -> AUTH : register_user(session, user_id, full_name, role, pin)
+  AUTH -> AUTH : require(session, LAB_MANAGER)
+  AUTH -> UR : get(user_id)
+  alt user ID exists, or PIN is not 4-6 digits
+    AUTH --> CLI : Refused("duplicate user ID" / "PIN must have 4-6 digits")
+  else valid
+    AUTH -> AUTH : new salt + PBKDF2 hash {NFR-05}
+    AUTH -> UR : add(user)
+    AUTH --> CLI : user
+  end
+end
+
+group Add a resource {FR-05}
+  LM -> CLI : ID, name, type, category, location,\nrequires approval, minimum role
+  CLI -> UPD : apply()
+  CLI -> CAT : add_resource(session, resource)
+  CAT -> RR : add(resource) with status AVAILABLE
+  CAT -> AR : add(entry: - -> AVAILABLE)
+  CAT --> CLI : done
+end
+
+group Change a resource status {FR-06, FR-30}
+  LM -> CLI : resource ID, new status
+  CLI -> UPD : apply()
+  CLI -> CAT : change_status(session, resource_id, status)
+  CAT -> RR : get(resource_id)
+  alt current status is RETIRED (final), or the same status
+    CAT --> CLI : Refused("status change not allowed") {FR-06}
+  else allowed
+    CAT -> RR : set_status(resource_id, status)
+    CAT -> AR : add(entry: old -> new)
+    opt new status is MAINTENANCE or RETIRED
+      CAT -> RVR : not_started(resource_id, now)
+      loop every PENDING / APPROVED reservation that has not started
+        CAT -> RVR : update(CANCELLED, "resource unavailable") {FR-30}
+        CAT -> AR : add(entry: old -> CANCELLED)
+      end
+    end
+    CAT --> CLI : number of cancelled reservations
+  end
+end
+@enduml

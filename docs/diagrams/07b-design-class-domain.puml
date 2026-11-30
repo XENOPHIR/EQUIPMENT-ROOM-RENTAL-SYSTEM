@@ -161,7 +161,9 @@ package "errs.repositories" {
     + active_count(user_id) : int
     + by_user(user_id) : list[Reservation]
     + pending() : list[Reservation]
-    + due(status, before) : list[Reservation]
+    + to_expire(now) : list[Reservation]
+    + to_no_show(now) : list[Reservation]
+    + to_overdue(now) : list[Reservation]
     + not_started(resource_id, now) : list[Reservation]
     + on_loan(resource_id) : Reservation
     + last_late_return(user_id) : datetime

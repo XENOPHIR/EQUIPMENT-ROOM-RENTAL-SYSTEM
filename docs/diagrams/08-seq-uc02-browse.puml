@@ -1,0 +1,38 @@
+@startuml 08-seq-uc02-browse
+!include _style.iuml
+autonumber
+hide footbox
+title UC-02 Browse resources and schedule (FR-07, FR-08, NFR-07)
+
+actor "Borrower or\nLab Manager" as U
+participant ":ConsoleApp" as CLI
+participant ":StatusUpdater" as UPD
+participant ":CatalogService" as CAT
+participant ":ResourceRepository" as RR
+participant ":ReservationRepository" as RVR
+
+U -> CLI : "Resources" + filters (type, category, status)
+CLI -> UPD : apply()  <<include UC-09>>
+CLI -> CAT : list_resources(session, type, category, status)
+CAT -> RR : list(type, category, status)
+RR --> CAT : resources
+CAT --> CLI : resources
+CLI --> U : table of resources
+U -> CLI : resource ID + date
+CLI -> UPD : apply()
+CLI -> CAT : schedule(session, resource_id, day)
+activate CAT
+CAT -> RR : get(resource_id)
+RR --> CAT : resource or None
+alt unknown resource ID
+  CAT --> CLI : Refused("unknown resource")
+  CLI --> U : message
+else resource found
+  CAT -> RVR : blocking(resource_id, day 00:00, day 24:00)
+  RVR --> CAT : active reservations of that day
+  CAT -> CAT : label = borrower name for Lab Manager,\n"Busy" for Student and Staff {FR-08, NFR-07}
+  CAT --> CLI : list of Slot
+  CLI --> U : busy intervals of the day
+end
+deactivate CAT
+@enduml

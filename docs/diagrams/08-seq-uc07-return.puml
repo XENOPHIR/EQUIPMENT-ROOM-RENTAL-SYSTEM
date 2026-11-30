@@ -1,0 +1,53 @@
+@startuml 08-seq-uc07-return
+!include _style.iuml
+autonumber
+hide footbox
+title UC-07 Record a return (FR-21, FR-28, FR-29, FR-30)
+
+actor "Lab Manager" as LM
+participant ":ConsoleApp" as CLI
+participant ":StatusUpdater" as UPD
+participant ":DeskService" as DS
+participant ":ReservationRepository" as RVR
+participant "r : Reservation" as RV
+participant ":DamageReportRepository" as DR
+participant ":CatalogService" as CAT
+participant ":ResourceRepository" as RR
+participant ":AuditRepository" as AR
+
+LM -> CLI : "Return" + reservation ID, condition, description
+CLI -> UPD : apply()  <<include UC-09>>\n(late loans are OVERDUE already)
+CLI -> DS : record_return(session, reservation_id, condition, description)
+activate DS
+DS -> RVR : get(reservation_id)
+RVR --> DS : r
+alt r.status is not CHECKED_OUT or OVERDUE
+  DS --> CLI : Refused("not on loan") {FR-28, AC-28.2}
+  CLI --> LM : message
+else condition DAMAGED without description
+  DS --> CLI : Refused("damage description needed") {FR-29}
+  CLI --> LM : message
+else valid return
+  DS -> RV : move_to(RETURNED)\nreturned_at = now, return_condition
+  DS -> RVR : update(r)
+  DS -> AR : add(entry: CHECKED_OUT / OVERDUE -> RETURNED)
+  opt condition = DAMAGED
+    DS -> DR : add(damage report) {FR-29}
+    DS -> CAT : change_status(session, resource_id, MAINTENANCE)
+    activate CAT
+    CAT -> RR : set_status(resource_id, MAINTENANCE)
+    CAT -> AR : add(entry: AVAILABLE -> MAINTENANCE)
+    CAT -> RVR : not_started(resource_id, now)
+    loop every PENDING / APPROVED reservation that has not started
+      CAT -> RVR : update(CANCELLED, "resource unavailable") {FR-30}
+      CAT -> AR : add(entry: old -> CANCELLED)
+    end
+    CAT --> DS : number cancelled
+    deactivate CAT
+  end
+  DS --> CLI : r
+  CLI --> LM : "returned" + "LATE" when r.is_late() {FR-28}
+end
+deactivate DS
+note over DS, RVR : a late return by a Student blocks new requests for 7 days:\nthe next request finds it with last_late_return() {FR-21}
+@enduml
