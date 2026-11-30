@@ -1,0 +1,51 @@
+@startuml 03-state-reservation
+!include _style.iuml
+hide empty description
+title ERRS - State machine of a Reservation (every transition names its requirement)
+
+state "PENDING" as PENDING #FFFFFF
+state "APPROVED" as APPROVED #FFFFFF
+state "CHECKED_OUT" as CHECKED_OUT #FFFFFF
+state "OVERDUE" as OVERDUE #FFFFFF
+state "RETURNED" as RETURNED #ECEFF1
+state "REJECTED" as REJECTED #ECEFF1
+state "CANCELLED" as CANCELLED #ECEFF1
+state "EXPIRED" as EXPIRED #ECEFF1
+state "NO_SHOW" as NO_SHOW #ECEFF1
+
+[*] --> PENDING : request [resource requires approval\nand requester is Student]\n{FR-09, FR-17}
+[*] --> APPROVED : request [else]\n{FR-09, FR-17}
+
+PENDING --> APPROVED : approve\n{FR-23}
+PENDING --> REJECTED : reject(reason)\n[reason >= 5 characters]\n{FR-23}
+PENDING --> EXPIRED : when(now >= start)\n{FR-24}
+PENDING --> CANCELLED : cancel [owner, now < start] {FR-19}\nor resource unavailable {FR-30}
+
+APPROVED --> CHECKED_OUT : check out\n[start - 15 min <= now <= start + 30 min,\nresource AVAILABLE, item not on loan]\n{FR-25}
+APPROVED --> NO_SHOW : when(now > start + 30 min)\n{FR-26}
+APPROVED --> CANCELLED : cancel [owner, now < start] {FR-19}\nor resource unavailable {FR-30}
+
+CHECKED_OUT --> OVERDUE : when(now > end)\n{FR-27}
+CHECKED_OUT --> RETURNED : return(condition)\n{FR-28, FR-29}
+OVERDUE --> RETURNED : return(condition) / late\n{FR-28, FR-29, FR-21}
+
+REJECTED --> [*]
+CANCELLED --> [*]
+EXPIRED --> [*]
+NO_SHOW --> [*]
+RETURNED --> [*]
+
+note right of OVERDUE
+  Active states (white): PENDING, APPROVED,
+  CHECKED_OUT, OVERDUE - they count for BR-06
+  and block the interval (FR-10).
+  Grey states are terminal.
+end note
+
+note bottom of RETURNED
+  condition DAMAGED: damage report,
+  resource -> MAINTENANCE {FR-29}
+  late return by a Student:
+  no new requests for 7 days {FR-21}
+end note
+@enduml
