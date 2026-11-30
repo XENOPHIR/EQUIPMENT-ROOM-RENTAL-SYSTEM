@@ -87,5 +87,6 @@ note as CHECKS
   times = ISO 8601 text 'YYYY-MM-DD HH:MM'
   audit_log.actor_id NULL = SYSTEM
   INDEX reservations(resource_id, start_at) for FR-10 / NFR-01
+  TRIGGERS: audit_log is append-only, UPDATE and DELETE abort (NFR-11)
 end note
 @enduml

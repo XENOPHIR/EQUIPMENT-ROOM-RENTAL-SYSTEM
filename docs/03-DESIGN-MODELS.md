@@ -4,6 +4,7 @@
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 1.0 | 30.11.2026 | Murad Babayev | Use case, domain, state machine, ERDs, architecture, design classes, 10 sequence diagrams |
+| 1.1 | 30.11.2026 | Murad Babayev | Changes found while coding the data layer: IllegalTransition, append-only triggers, damage report lookup |
 
 All diagrams are drawn with PlantUML. The sources (`.puml`) and the exported images (`.png`) are in
 [`diagrams/`](diagrams/); the common look is in `diagrams/_style.iuml`. Requirement IDs refer to the
@@ -145,6 +146,10 @@ rules (FR-18) and every rule can be tested on its own.
   `change_status()` while its own transaction is open.
 - **Time rules run before every command** (UC-09) instead of in a background timer, which fits a program used
   by one person at the lab desk (A-01).
+- **Domain errors stay in the domain.** `ReservationLifecycle` raises `IllegalTransition`; `BaseService` turns
+  it into `Refused`. This keeps the dependency direction of Section 5 (the domain never imports a service).
+- **Append-only audit in the database too.** Two triggers abort every UPDATE and DELETE on `audit_log`, so
+  NFR-11 holds even for SQL typed by hand, not only for the application code.
 
 ## 7. SEQUENCE DIAGRAMS
 
@@ -258,3 +263,5 @@ FR-29 (damage report, resource in MAINTENANCE) and FR-21 (booking block) are eff
 | Use case diagram | «include» of UC-01 from nine use cases made the diagram unreadable | Log in is a precondition (as the full descriptions already said); only UC-09 stays «include» |
 | Sequence diagram UC-09 | One generic `due(status, before)` could not express "start ≤ now" (EXPIRED) and "end < now" (OVERDUE) | Three methods: `to_expire()`, `to_no_show()`, `to_overdue()` |
 | Sequence diagram UC-07 | `record_return()` calls `change_status()` inside its own transaction | Transactions are re-entrant (Section 6.2) |
+| Coding the domain | `move_to()` was drawn as raising `Refused`, a class of the service layer: the domain would depend on the services | `IllegalTransition` in the domain, converted by `BaseService` (v1.1) |
+| Coding the repositories | NFR-11 was only a promise of the code ("no delete function") | Triggers in the schema; test IT-15 tries UPDATE and DELETE (v1.1) |
