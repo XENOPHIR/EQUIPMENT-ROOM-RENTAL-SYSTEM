@@ -4,9 +4,16 @@
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 29.11.2026 | Murad Babayev | Use case list and full descriptions |
+| 0.2 | 30.11.2026 | Murad Babayev | Use case diagram; log in shown as a precondition instead of «include» |
 
-The use case diagram is in [`diagrams/01-use-case.png`](diagrams/). Requirement IDs (FR, BR) refer to
-[`01-REQUIREMENTS-SPECIFICATION.md`](01-REQUIREMENTS-SPECIFICATION.md).
+Requirement IDs (FR, BR) refer to [`01-REQUIREMENTS-SPECIFICATION.md`](01-REQUIREMENTS-SPECIFICATION.md).
+Source of the diagram: [`diagrams/01-use-case.puml`](diagrams/01-use-case.puml).
+
+![Use case diagram](diagrams/01-use-case.png)
+
+The diagram shows the ten use cases and who starts them. Student and Staff are generalised into the
+abstract actor Borrower because they have the same use cases and differ only in their limits; this is
+why the design uses one role policy (Strategy) instead of separate code for each role.
 
 ---
 
@@ -35,8 +42,9 @@ The use case diagram is in [`diagrams/01-use-case.png`](diagrams/). Requirement 
 | UC-09 | Apply time-based status changes | Time | FR-24, FR-26, FR-27, FR-31 | **full** |
 | UC-10 | View audit history | Lab Manager | FR-32, FR-33 | brief |
 
-UC-01 is included by every other use case started by a person («include»). UC-09 runs before every
-command (FR-31), so it is also included by UC-02 – UC-08 and UC-10.
+Logging in (UC-01) is a precondition of every other use case started by a person, so it is written in
+their preconditions and not drawn as «include» (this keeps the diagram readable). UC-09 runs before
+every command (FR-31), so it is included («include») by UC-02 – UC-08 and UC-10.
 
 ---
 

@@ -1,0 +1,55 @@
+@startuml 01-use-case
+!include _style.iuml
+left to right direction
+title ERRS - Use case diagram
+
+actor "Student" as STU
+actor "Staff" as STF
+actor "//Borrower//" as BOR
+actor "Lab Manager" as LM
+actor "Time" as TIME
+
+STU --|> BOR
+STF --|> BOR
+
+rectangle "Equipment and Room Rental System (ERRS)" {
+  usecase "UC-04\nView and cancel\nown reservations" as UC04
+  usecase "UC-03\nRequest a\nreservation" as UC03
+  usecase "UC-02\nBrowse resources\nand schedule" as UC02
+  usecase "UC-01\nLog in" as UC01
+  usecase "UC-05\nReview a pending\nreservation" as UC05
+  usecase "UC-06\nCheck out\na resource" as UC06
+  usecase "UC-07\nRecord a return" as UC07
+  usecase "UC-08\nManage resources\nand users" as UC08
+  usecase "UC-10\nView audit history" as UC10
+  usecase "UC-09\nApply time-based\nstatus changes" as UC09
+  note "UC-01 is a precondition of every\nother use case started by a person,\nso it is not drawn as include." as N1
+}
+
+' PRIMARY ACTORS
+BOR -- UC04
+BOR -- UC03
+BOR -- UC02
+BOR -- UC01
+LM -- UC01
+LM -- UC02
+LM -- UC05
+LM -- UC06
+LM -- UC07
+LM -- UC08
+LM -- UC10
+
+' UC-09 RUNS BEFORE EVERY COMMAND (FR-31)
+UC04 ..> UC09 : <<include>>
+UC03 ..> UC09 : <<include>>
+UC02 ..> UC09 : <<include>>
+UC05 ..> UC09 : <<include>>
+UC06 ..> UC09 : <<include>>
+UC07 ..> UC09 : <<include>>
+UC08 ..> UC09 : <<include>>
+UC10 ..> UC09 : <<include>>
+UC01 .. N1
+
+' SECONDARY ACTOR
+UC09 -- TIME
+@enduml
