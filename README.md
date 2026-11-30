@@ -35,4 +35,19 @@ tests/     automated tests
 
 ## SETUP AND RUN
 
-Python 3.11+ is required. Setup, run and test instructions will be added together with the code.
+Python 3.11 – 3.13. No server is needed; the data is one SQLite file.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"            # installs the app, pytest, coverage and ruff
+```
+
+Run the tests with coverage and the linter:
+
+```bash
+pytest --cov
+ruff check src tests
+```
+
+The console app (menus, login, roles) is in progress; run instructions will follow with it.
