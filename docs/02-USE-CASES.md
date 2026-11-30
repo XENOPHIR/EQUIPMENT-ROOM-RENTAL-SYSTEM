@@ -5,6 +5,7 @@
 |---|---|---|---|
 | 0.1 | 29.11.2026 | Murad Babayev | Use case list and full descriptions |
 | 0.2 | 30.11.2026 | Murad Babayev | Use case diagram; log in shown as a precondition instead of «include» |
+| 0.3 | 30.11.2026 | Murad Babayev | UC-06: alternative flow 2e "item still on loan" (FR-25 v1.1) |
 
 Requirement IDs (FR, BR) refer to [`01-REQUIREMENTS-SPECIFICATION.md`](01-REQUIREMENTS-SPECIFICATION.md).
 Source of the diagram: [`diagrams/01-use-case.puml`](diagrams/01-use-case.puml).
@@ -158,7 +159,7 @@ every command (FR-31), so it is included («include») by UC-02 – UC-08 and UC
 **Main flow**
 1. The Lab Manager selects "Check out" and enters the reservation ID (or picks it from today's list).
 2. The system checks that the reservation is APPROVED, that now is between start − BR-10 and start + BR-07,
-   and that the resource is AVAILABLE (FR-25).
+   that the resource is AVAILABLE and that the item is not still on loan under another reservation (FR-25).
 3. The system shows borrower, resource and end time.
 4. The Lab Manager confirms the handover.
 5. The system sets the status to CHECKED_OUT, stores the check-out time, writes an audit entry and shows the
@@ -169,6 +170,8 @@ every command (FR-31), so it is included («include») by UC-02 – UC-08 and UC
 - **2b. Too late.** The reservation is already NO_SHOW (UC-09); the system refuses and shows the status.
 - **2c. Reservation is not APPROVED** (PENDING, CANCELLED, …). The system refuses and shows the status.
 - **2d. Resource is not AVAILABLE** (in MAINTENANCE). The system refuses (AC-25.2).
+- **2e. Item still on loan.** Another reservation of the same resource is CHECKED_OUT or OVERDUE (the previous
+  borrower is late). The system refuses with "item still on loan (FR-25)" (AC-25.3, OI-05).
 - **4a. The Lab Manager does not confirm.** Nothing changes.
 
 **Postconditions**
