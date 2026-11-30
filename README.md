@@ -25,8 +25,8 @@ tests/     automated tests
 
 | Part | Document | Status |
 |---|---|---|
-| A | [Requirements specification](docs/01-REQUIREMENTS-SPECIFICATION.md) | v1.0 done |
-| B | Analysis and design models | planned |
+| A | [Requirements specification](docs/01-REQUIREMENTS-SPECIFICATION.md) | v1.1 done |
+| B | [Use cases](docs/02-USE-CASES.md) and [analysis and design models](docs/03-DESIGN-MODELS.md) (diagrams in [`docs/diagrams`](docs/diagrams)) | v1.0 done |
 | C | Test plan and test report | planned |
 | D | Traceability matrix | planned |
 | E | Implementation (`src/`) | planned |
