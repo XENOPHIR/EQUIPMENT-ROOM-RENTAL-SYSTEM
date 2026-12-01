@@ -9,7 +9,7 @@
 | 0.4 | 29.11.2026 | Murad Babayev | Non-functional requirements |
 | 1.0 | 29.11.2026 | Murad Babayev | Assumptions, constraints, open issues; first complete version |
 | 1.1 | 30.11.2026 | Murad Babayev | FR-25 + AC-25.3: check-out also needs the item back from the previous loan; OI-05 (gap found while modelling the check-out transition) |
-| 1.2 | 01.12.2026 | Murad Babayev | Change request CR-01 "extend a loan": FR-45, BR-11, FR-32 extended, AC-45.1 – AC-45.4 |
+| 1.2 | 01.12.2026 | Murad Babayev | Change request CR-01 "extend a loan": FR-45, BR-11, FR-32 extended, AC-45.1 – AC-45.4; NFR-03 is verified in the system test of UC-03 (was UC-02, defect D-12) |
 
 ---
 
@@ -322,7 +322,7 @@ is given; "now" is the time when the command runs. Interval limits are inclusive
 |---|---|---|---|:---:|
 | NFR-01 | Performance | Creating a reservation, including all rule checks, takes at most 200 ms on a database with 10 000 reservations on a standard laptop. | Timed automated test with 10 000 generated reservations | M |
 | NFR-02 | Performance | The program starts and shows the login prompt within 2 s. | Timed manual run, recorded in the test report | S |
-| NFR-03 | Usability | A reservation can be created with at most 5 inputs after login (resource, date, start, end, confirmation). | Count inputs in the system test of UC-02 | M |
+| NFR-03 | Usability | A reservation can be created with at most 5 inputs after login (resource, date, start, end, confirmation). | Count inputs in the system test of UC-03 | M |
 | NFR-04 | Usability | 100 % of refusals state the violated rule ID and the limit (see FR-18). | Every rule test asserts the rule ID in the message | M |
 | NFR-05 | Security | PINs are stored only as salted PBKDF2-HMAC-SHA256 hashes with at least 100 000 iterations; no PIN appears in plain text in the database, in logs or on screen. | Unit test of the hash function; inspection of the database file | M |
 | NFR-06 | Security | 100 % of Lab Manager functions are refused for Student and Staff sessions. | One automated test per Lab Manager function and role | M |
