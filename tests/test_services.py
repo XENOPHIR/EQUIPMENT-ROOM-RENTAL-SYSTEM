@@ -704,3 +704,52 @@ def test_it65_database_file_from_version_1_1_is_upgraded_at_start(tmp_path):
     kept = ReservationRepository(db).get(1)
     assert kept.user_id == "S1" and kept.extended_at is None
     db.close()
+
+
+# --------------------------------------------------------------------------- ERROR PATHS (ADDED AFTER CODE REVIEW R-04)
+
+
+@pytest.mark.parametrize(("user_id", "name", "role", "pin", "rules"), [
+    ("S 9", "Name", Role.STUDENT, "1234", ["FR-04"]),
+    ("S9", "  ", Role.STUDENT, "1234", ["FR-04"]),
+    ("S9", "Name", "ADMIN", "1234", ["FR-04"]),
+    ("", "", "ADMIN", "12", ["FR-04", "FR-04", "FR-04", "FR-01"]),
+])
+@verifies("FR-04", "FR-01", by="EP")
+def test_it66_invalid_user_data_is_refused_with_every_problem(app, user_id, name, role, pin, rules):
+    """ID with a space / empty name / role ADMIN / everything wrong => FR-04 (and FR-01) for each problem, no user"""
+    assert refused(app.s.auth.register_user, app.manager, user_id, name, role, pin) == rules
+    assert app.repos.users.get("S9") is None
+
+
+@pytest.mark.parametrize(("change", "rules"), [
+    ({"resource_id": "CAM 09"}, ["FR-05"]),
+    ({"min_role": Role.LAB_MANAGER}, ["FR-05"]),
+    ({"resource_id": " ", "name": "", "type": "TRUCK", "min_role": "BOSS"}, ["FR-05"] * 4),
+])
+@verifies("FR-05", by="EP")
+def test_it67_invalid_resource_data_is_refused_with_every_problem(app, change, rules):
+    """resource ID with a space / minimum role LAB_MANAGER / four wrong fields => one FR-05 per problem"""
+    resource = make_resource("CAM-09")
+    for field, value in change.items():
+        setattr(resource, field, value)
+    assert refused(app.s.catalog.add_resource, app.manager, resource) == rules
+
+
+UNKNOWN = {
+    "approve": (lambda app: app.s.reservations.approve(app.manager, 999), "FR-23"),
+    "reject": (lambda app: app.s.reservations.reject(app.manager, 999, "a good reason"), "FR-23"),
+    "check out": (lambda app: app.s.desk.check_out(app.manager, 999), "FR-25"),
+    "record return": (lambda app: app.s.desk.record_return(app.manager, 999, Condition.OK), "FR-28"),
+    "extend loan": (lambda app: app.s.desk.extend_loan(app.manager, 999, at("2026-12-01 14:00")), "FR-45"),
+    "change status": (lambda app: app.s.catalog.change_status(app.manager, "NOPE", ResourceStatus.RETIRED), "FR-06"),
+    "no session": (lambda app: app.s.reservations.my_reservations(None), "FR-01"),
+}
+
+
+@pytest.mark.parametrize("command", sorted(UNKNOWN))
+@verifies("FR-23", "FR-25", "FR-28", "FR-45", "FR-06", "FR-01", by="EP")
+def test_it68_unknown_numbers_and_missing_session_are_refused(app, command):
+    """reservation #999 / resource NOPE in every desk command; command without a session => refused with its FR"""
+    call, rule = UNKNOWN[command]
+    assert refused(call, app) == [rule]

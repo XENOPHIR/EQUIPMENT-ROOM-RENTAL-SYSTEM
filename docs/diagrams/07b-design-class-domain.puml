@@ -72,8 +72,9 @@ package "errs.domain" {
     + max_equipment_length : timedelta
     + max_active : int
     + late_return_block : timedelta
-    + may_book(resource) : bool
-    + needs_approval(resource) : bool
+    + {abstract} may_book(resource) : bool
+    + {abstract} needs_approval(resource) : bool
+    + max_length(resource) : (rule_id, limit)
     + {static} for_role(role) : RolePolicy
   }
   class StudentPolicy

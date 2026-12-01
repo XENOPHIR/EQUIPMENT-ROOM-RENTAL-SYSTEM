@@ -5,6 +5,7 @@ NO SQLITE, NO RICH HERE (SEE docs/03-DESIGN-MODELS.md, SECTION 5).
 
 from __future__ import annotations
 
+from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import StrEnum
@@ -101,9 +102,6 @@ class ReservationLifecycle:
         ReservationStatus.RETURNED: frozenset(),
     }
 
-    # T1 / T2: A NEW RESERVATION STARTS HERE (FR-17)
-    INITIAL = frozenset({ReservationStatus.PENDING, ReservationStatus.APPROVED})
-
     @staticmethod
     def allowed(old: ReservationStatus, new: ReservationStatus) -> bool:
         return new in ReservationLifecycle.TRANSITIONS[old]
@@ -194,7 +192,7 @@ class AuditEntry:
         return self.actor_id or "SYSTEM"
 
 
-class RolePolicy:
+class RolePolicy(ABC):
     """STRATEGY: LIMITS THAT DEPEND ON THE ROLE OF THE REQUESTER (BR-02, BR-05, BR-06, BR-08, FR-15, FR-17)."""
 
     role: Role
@@ -203,11 +201,17 @@ class RolePolicy:
     max_active: int                        # BR-06
     late_return_block: timedelta | None    # BR-08 (NONE = NO BLOCK)
 
-    def may_book(self, resource: Resource) -> bool:
-        raise NotImplementedError
+    @abstractmethod
+    def may_book(self, resource: Resource) -> bool: ...
 
-    def needs_approval(self, resource: Resource) -> bool:
-        raise NotImplementedError
+    @abstractmethod
+    def needs_approval(self, resource: Resource) -> bool: ...
+
+    def max_length(self, resource: Resource) -> tuple[str, timedelta]:
+        # BR-04 FOR ROOMS, BR-05 (BY ROLE) FOR EQUIPMENT. ONE PLACE FOR FR-13 AND FR-45 (REVIEW FINDING R-01)
+        if resource.type is ResourceType.ROOM:
+            return "BR-04", MAX_ROOM_LENGTH
+        return "BR-05", self.max_equipment_length
 
     @staticmethod
     def for_role(role: Role) -> RolePolicy:

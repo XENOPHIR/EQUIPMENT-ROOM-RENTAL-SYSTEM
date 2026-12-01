@@ -92,3 +92,48 @@ def app(db, clock, pin_hash):
         student=Session("S1", Role.STUDENT), student2=Session("S2", Role.STUDENT),
         staff=Session("T1", Role.STAFF), manager=Session("M1", Role.LAB_MANAGER),
     )
+
+
+# ---- EVERY TEST CASE WITH ITS REQUIREMENTS AND RESULT -> JSON (USED BY tools/make_reports.py) ----
+
+_CASES: dict[str, dict] = {}
+
+
+def pytest_addoption(parser):
+    parser.addoption("--results-json", default=None, help="write every test case with requirements and result here")
+
+
+def pytest_collection_modifyitems(config, items):
+    for item in items:
+        req, technique = item.get_closest_marker("req"), item.get_closest_marker("technique")
+        _CASES[item.nodeid] = {
+            "file": item.path.name,
+            "function": item.originalname,
+            "case": item.callspec.id if hasattr(item, "callspec") else "",
+            "requirements": list(req.args) if req else [],
+            "technique": technique.args[0] if technique else "",
+            "doc": " ".join((item.function.__doc__ or "").split()),
+            "outcome": "not run",
+            "message": "",
+        }
+
+
+def pytest_runtest_logreport(report):
+    case = _CASES.get(report.nodeid)
+    if case is not None and (report.when == "call" or report.outcome != "passed"):
+        case["outcome"] = report.outcome
+        if report.failed:
+            case["message"] = (report.longreprtext or "failed").strip().splitlines()[-1][:200]
+
+
+def pytest_sessionfinish(session, exitstatus):
+    target = session.config.getoption("--results-json")
+    if target:
+        import json
+        import platform
+        import sys
+        from pathlib import Path
+
+        Path(target).parent.mkdir(parents=True, exist_ok=True)
+        Path(target).write_text(json.dumps({"python": sys.version.split()[0], "platform": platform.system(),
+                                            "cases": list(_CASES.values())}, indent=1), encoding="utf-8")
