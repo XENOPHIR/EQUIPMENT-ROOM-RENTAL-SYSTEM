@@ -199,3 +199,10 @@ def test_ut21_every_rule_names_its_id_and_its_limit():
     assert [v.rule_id for v in found] == list(limits)
     for v in found:
         assert limits[v.rule_id] in v.message, v
+
+
+@verifies("FR-17", by="EP")
+def test_ut22_role_policy_is_abstract():
+    """RolePolicy() without a role => TypeError (only StudentPolicy and StaffPolicy can exist)"""
+    with pytest.raises(TypeError):
+        RolePolicy()
