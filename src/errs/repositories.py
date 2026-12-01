@@ -236,6 +236,9 @@ class AuditRepository(Repository):
         return self._history("resource_id", resource_id)
 
     def _history(self, column: str, value) -> list[AuditEntry]:
+        # THE COLUMN NAME GOES INTO THE SQL TEXT, SO ONLY THESE TWO ARE ALLOWED (REVIEW FINDING R-05)
+        if column not in ("reservation_id", "resource_id"):
+            raise ValueError(f"no audit history by {column}")
         rows = self._all(f"SELECT * FROM audit_log WHERE {column} = ? ORDER BY at, entry_id", (value,))
         return [AuditEntry(from_db(r["at"]), r["new_status"], r["actor_id"], r["reservation_id"],
                            r["resource_id"], r["old_status"], r["entry_id"], r["note"]) for r in rows]

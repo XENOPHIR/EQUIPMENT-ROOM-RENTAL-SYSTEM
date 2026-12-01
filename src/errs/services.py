@@ -20,7 +20,6 @@ from errs.domain import (
     FAILED_LOGIN_LIMIT,
     LOGIN_LOCK,
     MAX_EXTENSIONS,
-    MAX_ROOM_LENGTH,
     MIN_REJECT_REASON,
     AuditEntry,
     Condition,
@@ -409,11 +408,7 @@ class DeskService(BaseService):
             if new_end <= r.end:
                 raise Refused.one("FR-45", f"the new end must be later than {r.end:%d.%m %H:%M}")
             policy = RolePolicy.for_role(self._users.get(r.user_id).role)
-            resource = self._resources.get(r.resource_id)
-            if resource.type is ResourceType.ROOM:
-                rule_id, limit = "BR-04", MAX_ROOM_LENGTH
-            else:
-                rule_id, limit = "BR-05", policy.max_equipment_length
+            rule_id, limit = policy.max_length(self._resources.get(r.resource_id))
             problems = []
             if new_end - r.start > limit:
                 problems.append(Violation(rule_id, f"maximum length is {duration(limit)} "

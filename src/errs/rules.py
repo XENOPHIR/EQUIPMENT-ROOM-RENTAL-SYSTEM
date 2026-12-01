@@ -11,7 +11,6 @@ from typing import Protocol
 
 from errs.domain import (
     LEAD_TIME,
-    MAX_ROOM_LENGTH,
     MIN_LENGTH,
     Reservation,
     Resource,
@@ -125,10 +124,7 @@ class Length:
         length = ctx.end - ctx.start
         if length < MIN_LENGTH:
             return Violation("BR-03", f"minimum length is {duration(MIN_LENGTH)}")
-        if ctx.resource.type is ResourceType.ROOM:
-            rule_id, limit = "BR-04", MAX_ROOM_LENGTH
-        else:
-            rule_id, limit = "BR-05", ctx.policy.max_equipment_length
+        rule_id, limit = ctx.policy.max_length(ctx.resource)
         if length > limit:
             kind = "a room" if ctx.resource.type is ResourceType.ROOM else f"equipment for role {ctx.policy.role}"
             return Violation(rule_id, f"maximum length for {kind} is {duration(limit)}")
