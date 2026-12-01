@@ -19,6 +19,8 @@ from errs.domain import (
     EARLY_CHECKOUT,
     FAILED_LOGIN_LIMIT,
     LOGIN_LOCK,
+    MAX_EXTENSIONS,
+    MAX_ROOM_LENGTH,
     MIN_REJECT_REASON,
     AuditEntry,
     Condition,
@@ -40,7 +42,7 @@ from errs.repositories import (
     ResourceRepository,
     UserRepository,
 )
-from errs.rules import BookingContext, BookingRules, Violation
+from errs.rules import BookingContext, BookingRules, Violation, duration
 
 PIN_FORMAT = re.compile(r"\d{4,6}")          # FR-01: 4-6 DIGITS
 PBKDF2_ITERATIONS = 200_000                  # NFR-05: AT LEAST 100 000
@@ -97,10 +99,10 @@ class BaseService:
             raise Refused.one("FR-03", f"not allowed for role {session.role}")
 
     def _record(self, actor: str | None, old: str | None, new: str, *, reservation_id: int | None = None,
-                resource_id: str | None = None) -> None:
-        # FR-32: ONE ENTRY PER STATUS CHANGE, ACTOR NONE = SYSTEM
+                resource_id: str | None = None, note: str | None = None) -> None:
+        # FR-32: ONE ENTRY PER STATUS CHANGE (AND PER EXTENSION, V1.2), ACTOR NONE = SYSTEM
         self._audit.add(AuditEntry(self._clock.now(), str(new), actor, reservation_id, resource_id,
-                                   None if old is None else str(old)))
+                                   None if old is None else str(old), note=note))
 
     def _move(self, r: Reservation, new: ReservationStatus, actor: str | None, rule_id: str) -> None:
         old = r.status
@@ -335,12 +337,14 @@ class ReservationService(BaseService):
 
 class DeskService(BaseService):
     def __init__(self, db: Database, audit: AuditRepository, clock: Clock, reservations: ReservationRepository,
-                 resources: ResourceRepository, damages: DamageReportRepository, catalog: CatalogService) -> None:
+                 resources: ResourceRepository, damages: DamageReportRepository, catalog: CatalogService,
+                 users: UserRepository) -> None:
         super().__init__(db, audit, clock)
         self._reservations = reservations
         self._resources = resources
         self._damages = damages
         self._catalog = catalog
+        self._users = users                     # CR-01: THE LENGTH LIMIT DEPENDS ON THE BORROWER'S ROLE
 
     def check_out(self, session: Session, reservation_id: int) -> Reservation:
         self._require(session, *MANAGER)                         # FR-25
@@ -390,6 +394,41 @@ class DeskService(BaseService):
                     self._catalog.change_status(session, r.resource_id, ResourceStatus.MAINTENANCE)
         return r
 
+
+    def extend_loan(self, session: Session, reservation_id: int, new_end: datetime) -> Reservation:
+        """FR-45 (CR-01): ONE LATER END FOR A CHECKED_OUT LOAN, WITHIN THE LENGTH LIMIT, IF THE ITEM IS FREE."""
+        self._require(session, *MANAGER)
+        with self._db.transaction():
+            r = self._reservations.get(reservation_id)
+            if r is None:
+                raise Refused.one("FR-45", f"unknown reservation #{reservation_id}")
+            if r.status is not ReservationStatus.CHECKED_OUT:
+                raise Refused.one("FR-45", f"only a CHECKED_OUT loan can be extended, #{reservation_id} is {r.status}")
+            if r.extended_at is not None:
+                raise Refused.one("BR-11", f"a loan can be extended only {MAX_EXTENSIONS} time")
+            if new_end <= r.end:
+                raise Refused.one("FR-45", f"the new end must be later than {r.end:%d.%m %H:%M}")
+            policy = RolePolicy.for_role(self._users.get(r.user_id).role)
+            resource = self._resources.get(r.resource_id)
+            if resource.type is ResourceType.ROOM:
+                rule_id, limit = "BR-04", MAX_ROOM_LENGTH
+            else:
+                rule_id, limit = "BR-05", policy.max_equipment_length
+            problems = []
+            if new_end - r.start > limit:
+                problems.append(Violation(rule_id, f"maximum length is {duration(limit)} "
+                                                   f"(latest end {r.start + limit:%d.%m %H:%M})"))
+            busy = self._reservations.blocking(r.resource_id, r.end, new_end)
+            if busy:
+                problems.append(Violation("FR-10", f"the resource is booked from {busy[0].start:%d.%m %H:%M}"))
+            if problems:
+                raise Refused(problems)
+            old_end = r.end
+            r.end, r.extended_at = new_end, self._clock.now()
+            self._reservations.update(r)
+            self._record(session.user_id, r.status, r.status, reservation_id=r.reservation_id,
+                         note=f"end {old_end:%d.%m %H:%M} -> {new_end:%d.%m %H:%M}")
+        return r
 
 class StatusUpdater(BaseService):
     """UC-09: RUNS BEFORE EVERY COMMAND (FR-31). ACTOR = SYSTEM."""
@@ -447,7 +486,7 @@ class Services:
             auth=AuthService(db, audit, clock, users),
             catalog=catalog,
             reservations=ReservationService(db, audit, clock, reservations, resources, users),
-            desk=DeskService(db, audit, clock, reservations, resources, damages, catalog),
+            desk=DeskService(db, audit, clock, reservations, resources, damages, catalog, users),
             updater=StatusUpdater(db, audit, clock, reservations),
             audit=AuditService(db, audit, clock),
             clock=clock,

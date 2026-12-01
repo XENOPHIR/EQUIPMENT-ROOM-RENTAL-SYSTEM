@@ -11,6 +11,12 @@ from pathlib import Path
 
 TIME_FORMAT = "%Y-%m-%d %H:%M"
 
+# COLUMNS ADDED AFTER V1.1 (CR-01). OLD FILES GET THEM AT START, NEW FILES HAVE THEM IN schema.sql
+ADDED_COLUMNS = [
+    ("reservations", "extended_at", "TEXT"),
+    ("audit_log", "note", "TEXT"),
+]
+
 
 def to_db(moment: datetime | None) -> str | None:
     return None if moment is None else moment.strftime(TIME_FORMAT)
@@ -31,6 +37,14 @@ class Database:
     def init_schema(self) -> None:
         sql = resources.files("errs").joinpath("schema.sql").read_text(encoding="utf-8")
         self.conn.executescript(sql)
+        self._migrate()
+
+    def _migrate(self) -> None:
+        # CR-01 RISK 1: A DATABASE FILE FROM V1.0 / V1.1 DOES NOT HAVE THE NEW COLUMNS YET
+        for table, column, kind in ADDED_COLUMNS:
+            existing = {row["name"] for row in self.conn.execute(f"PRAGMA table_info({table})")}
+            if column not in existing:
+                self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
 
     @contextmanager
     def transaction(self) -> Iterator[sqlite3.Connection]:
