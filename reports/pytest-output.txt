@@ -1,0 +1,34 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/claude/equipment-room-rental-system
+configfile: pyproject.toml
+plugins: platformdirs-4.13.5, anyio-4.15.1, cov-7.1.0
+collected 288 items
+
+tests/test_cli.py .............                                          [  4%]
+tests/test_clock.py ..                                                   [  5%]
+tests/test_lifecycle.py ................................................ [ 21%]
+...........................................                              [ 36%]
+tests/test_repositories.py ............................                  [ 46%]
+tests/test_rules.py ...........................................          [ 61%]
+tests/test_services.py ................................................. [ 78%]
+..............................................................           [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+
+Name                       Stmts   Miss Branch BrPart  Cover   Missing
+----------------------------------------------------------------------
+src/errs/__init__.py           1      0      0      0   100%
+src/errs/__main__.py           3      3      0      0     0%   3-7
+src/errs/cli.py              256     31     66     12    86%   36, 38, 45-46, 53-54, 79, 83, 115-116, 128-129, 208-209, 218-219, 227, 230, 235-238, 262-272, 275-278, 291, 305, 316
+src/errs/clock.py             16      0      0      0   100%
+src/errs/db.py                49      0     10      0   100%
+src/errs/domain.py           151      1      8      0    99%   160
+src/errs/repositories.py     120      2     12      2    97%   214, 241
+src/errs/rules.py             97      0     22      0   100%
+src/errs/services.py         360      1    116      2    99%   153, 391->394
+----------------------------------------------------------------------
+TOTAL                       1053     38    234     16    96%
+Coverage JSON written to file /home/claude/equipment-room-rental-system/reports/coverage.json
+============================= 288 passed in 3.12s ==============================

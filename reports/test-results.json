@@ -1,0 +1,4283 @@
+{
+ "python": "3.13.18",
+ "platform": "Linux",
+ "cases": [
+  {
+   "file": "test_cli.py",
+   "function": "test_st01_first_start_creates_the_lab_manager",
+   "case": "",
+   "requirements": [
+    "FR-04",
+    "FR-01"
+   ],
+   "technique": "UC",
+   "doc": "empty database: create M9 / \"Nigar Manager\" / PIN 9876, log in, log out, quit => manager menu shown",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_cli.py",
+   "function": "test_st02_demo_data_only_into_an_empty_database",
+   "case": "",
+   "requirements": [
+    "FR-04",
+    "FR-05"
+   ],
+   "technique": "UC",
+   "doc": "--seed-demo on the seeded copy => exit code 1; S1 / 1234 can log in and sees 5 resources",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_cli.py",
+   "function": "test_st03_student_books_a_laptop_with_five_inputs",
+   "case": "",
+   "requirements": [
+    "FR-09",
+    "FR-17",
+    "FR-20",
+    "NFR-03"
+   ],
+   "technique": "UC",
+   "doc": "S1: menu 3, LAP-01, 02.12.2026, 10:00, 12:00, y => \"#1 is APPROVED\" after exactly 5 inputs, listed in menu 4",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_cli.py",
+   "function": "test_st04_refusal_shows_every_rule_id_and_limit_on_screen",
+   "case": "",
+   "requirements": [
+    "FR-18",
+    "NFR-04",
+    "FR-11",
+    "FR-13"
+   ],
+   "technique": "UC",
+   "doc": "S1 books room R-204 today 10:30-14:31 at 10:00 => \"Refused BR-01 ... 60 min\" and \"Refused BR-04 ... 4 h\"",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_cli.py",
+   "function": "test_st05_whole_lending_cycle_at_the_lab_desk",
+   "case": "",
+   "requirements": [
+    "FR-17",
+    "FR-22",
+    "FR-23",
+    "FR-25",
+    "FR-28",
+    "FR-29",
+    "FR-30",
+    "FR-33"
+   ],
+   "technique": "UC",
+   "doc": "S1 asks for CAM-01 (PENDING); M1 approves, hands out 11:50, takes back DAMAGED => history of #1 shows all",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_cli.py",
+   "function": "test_st06_other_students_see_only_busy",
+   "case": "",
+   "requirements": [
+    "FR-08",
+    "NFR-07"
+   ],
+   "technique": "UC",
+   "doc": "S1 books LAP-01 02.12 10-12; S2 opens the schedule of LAP-01 for 02.12 => \"Busy\", no \"S1\"",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_cli.py",
+   "function": "test_st07_three_wrong_pins_lock_the_account",
+   "case": "",
+   "requirements": [
+    "FR-02",
+    "BR-09"
+   ],
+   "technique": "UC",
+   "doc": "S1 types 0000 three times, then the right PIN at 10:03 => three refusals and \"locked until 10:05\"",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_cli.py",
+   "function": "test_st08_first_command_after_a_restart_applies_the_time_rules",
+   "case": "",
+   "requirements": [
+    "FR-31",
+    "FR-24"
+   ],
+   "technique": "UC",
+   "doc": "S1 asks for CAM-01 at 12:00 (PENDING); program started again at 13:00, S1 opens menu 4 => EXPIRED (AC-31.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_cli.py",
+   "function": "test_st09_pin_never_appears_on_the_screen",
+   "case": "",
+   "requirements": [
+    "NFR-05"
+   ],
+   "technique": "INSPECT",
+   "doc": "log in with PIN 1234, register T9 with PIN 482913 => neither PIN printed, \"****\" printed instead",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_cli.py",
+   "function": "test_st10_login_prompt_appears_within_2_seconds",
+   "case": "",
+   "requirements": [
+    "NFR-02"
+   ],
+   "technique": "PERF",
+   "doc": "start the program and quit at once => first prompt printed in under 2 s",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_cli.py",
+   "function": "test_st11_each_role_sees_only_its_own_menu",
+   "case": "",
+   "requirements": [
+    "FR-03"
+   ],
+   "technique": "UC",
+   "doc": "S1 and M1 log in => student menu has no \"Check out\"; manager menu has no \"New reservation\"",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_cli.py",
+   "function": "test_st12_typing_errors_do_not_stop_the_program",
+   "case": "",
+   "requirements": [],
+   "technique": "",
+   "doc": "S1: menu 3 with date \"32.13.2026\", then menu 9, then menu 4 => input error, unknown choice, still running",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_cli.py",
+   "function": "test_st13_lab_manager_extends_a_loan_at_the_desk",
+   "case": "",
+   "requirements": [
+    "FR-45",
+    "FR-32"
+   ],
+   "technique": "UC",
+   "doc": "S1 books LAP-01 11-12, M1 hands it out at 11:00, extends it to 14:00 (menu 10) => due 14:00, note in history",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_clock.py",
+   "function": "test_ut07_system_clock_drops_seconds",
+   "case": "",
+   "requirements": [
+    "FR-26"
+   ],
+   "technique": "EP",
+   "doc": "SystemClock().now() => seconds and microseconds are 0 (whole minutes, AC-26.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_clock.py",
+   "function": "test_ut08_fixed_clock_moves_only_when_told",
+   "case": "",
+   "requirements": [],
+   "technique": "",
+   "doc": "FixedClock at 10:00, advance 31 min / 1 h, set => 10:31 / 11:31 / new time (test tool)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut01_every_transition_of_the_table_is_allowed",
+   "case": "APPROVED-CANCELLED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the 10 transitions T3-T12 => allowed, check() raises nothing",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut01_every_transition_of_the_table_is_allowed",
+   "case": "APPROVED-CHECKED_OUT",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the 10 transitions T3-T12 => allowed, check() raises nothing",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut01_every_transition_of_the_table_is_allowed",
+   "case": "APPROVED-NO_SHOW",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the 10 transitions T3-T12 => allowed, check() raises nothing",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut01_every_transition_of_the_table_is_allowed",
+   "case": "CHECKED_OUT-OVERDUE",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the 10 transitions T3-T12 => allowed, check() raises nothing",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut01_every_transition_of_the_table_is_allowed",
+   "case": "CHECKED_OUT-RETURNED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the 10 transitions T3-T12 => allowed, check() raises nothing",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut01_every_transition_of_the_table_is_allowed",
+   "case": "OVERDUE-RETURNED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the 10 transitions T3-T12 => allowed, check() raises nothing",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut01_every_transition_of_the_table_is_allowed",
+   "case": "PENDING-APPROVED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the 10 transitions T3-T12 => allowed, check() raises nothing",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut01_every_transition_of_the_table_is_allowed",
+   "case": "PENDING-CANCELLED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the 10 transitions T3-T12 => allowed, check() raises nothing",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut01_every_transition_of_the_table_is_allowed",
+   "case": "PENDING-EXPIRED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the 10 transitions T3-T12 => allowed, check() raises nothing",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut01_every_transition_of_the_table_is_allowed",
+   "case": "PENDING-REJECTED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the 10 transitions T3-T12 => allowed, check() raises nothing",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "PENDING-PENDING",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "PENDING-CHECKED_OUT",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "PENDING-NO_SHOW",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "PENDING-OVERDUE",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "PENDING-RETURNED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "APPROVED-PENDING",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "APPROVED-APPROVED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "APPROVED-REJECTED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "APPROVED-EXPIRED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "APPROVED-OVERDUE",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "APPROVED-RETURNED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "REJECTED-PENDING",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "REJECTED-APPROVED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "REJECTED-REJECTED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "REJECTED-CANCELLED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "REJECTED-EXPIRED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "REJECTED-CHECKED_OUT",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "REJECTED-NO_SHOW",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "REJECTED-OVERDUE",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "REJECTED-RETURNED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "CANCELLED-PENDING",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "CANCELLED-APPROVED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "CANCELLED-REJECTED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "CANCELLED-CANCELLED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "CANCELLED-EXPIRED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "CANCELLED-CHECKED_OUT",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "CANCELLED-NO_SHOW",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "CANCELLED-OVERDUE",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "CANCELLED-RETURNED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "EXPIRED-PENDING",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "EXPIRED-APPROVED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "EXPIRED-REJECTED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "EXPIRED-CANCELLED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "EXPIRED-EXPIRED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "EXPIRED-CHECKED_OUT",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "EXPIRED-NO_SHOW",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "EXPIRED-OVERDUE",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "EXPIRED-RETURNED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "CHECKED_OUT-PENDING",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "CHECKED_OUT-APPROVED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "CHECKED_OUT-REJECTED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "CHECKED_OUT-CANCELLED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "CHECKED_OUT-EXPIRED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "CHECKED_OUT-CHECKED_OUT",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "CHECKED_OUT-NO_SHOW",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "NO_SHOW-PENDING",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "NO_SHOW-APPROVED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "NO_SHOW-REJECTED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "NO_SHOW-CANCELLED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "NO_SHOW-EXPIRED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "NO_SHOW-CHECKED_OUT",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "NO_SHOW-NO_SHOW",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "NO_SHOW-OVERDUE",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "NO_SHOW-RETURNED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "OVERDUE-PENDING",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "OVERDUE-APPROVED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "OVERDUE-REJECTED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "OVERDUE-CANCELLED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "OVERDUE-EXPIRED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "OVERDUE-CHECKED_OUT",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "OVERDUE-NO_SHOW",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "OVERDUE-OVERDUE",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "RETURNED-PENDING",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "RETURNED-APPROVED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "RETURNED-REJECTED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "RETURNED-CANCELLED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "RETURNED-EXPIRED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "RETURNED-CHECKED_OUT",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "RETURNED-NO_SHOW",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "RETURNED-OVERDUE",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut02_every_other_pair_is_refused",
+   "case": "RETURNED-RETURNED",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-25",
+    "FR-26",
+    "FR-27",
+    "FR-28",
+    "FR-30"
+   ],
+   "technique": "ST",
+   "doc": "each of the other 71 status pairs => IllegalTransition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut03_terminal_states_have_no_way_out",
+   "case": "",
+   "requirements": [
+    "FR-19",
+    "FR-23",
+    "FR-24",
+    "FR-26",
+    "FR-28"
+   ],
+   "technique": "ST",
+   "doc": "REJECTED, CANCELLED, EXPIRED, NO_SHOW, RETURNED => no outgoing transition",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut04_move_to_keeps_the_old_status_when_refused",
+   "case": "",
+   "requirements": [
+    "FR-23"
+   ],
+   "technique": "ST",
+   "doc": "PENDING -> APPROVED, then APPROVED -> PENDING => second refused, status stays APPROVED",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut05_overlap_uses_half_open_intervals",
+   "case": "2026-12-07 08:00-2026-12-07 10:00-False",
+   "requirements": [
+    "FR-10"
+   ],
+   "technique": "BVA",
+   "doc": "10:00-12:00 vs intervals touching / 1 min inside / inside => overlap only when really sharing time",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut05_overlap_uses_half_open_intervals",
+   "case": "2026-12-07 08:00-2026-12-07 10:01-True",
+   "requirements": [
+    "FR-10"
+   ],
+   "technique": "BVA",
+   "doc": "10:00-12:00 vs intervals touching / 1 min inside / inside => overlap only when really sharing time",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut05_overlap_uses_half_open_intervals",
+   "case": "2026-12-07 11:59-2026-12-07 13:00-True",
+   "requirements": [
+    "FR-10"
+   ],
+   "technique": "BVA",
+   "doc": "10:00-12:00 vs intervals touching / 1 min inside / inside => overlap only when really sharing time",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut05_overlap_uses_half_open_intervals",
+   "case": "2026-12-07 12:00-2026-12-07 13:00-False",
+   "requirements": [
+    "FR-10"
+   ],
+   "technique": "BVA",
+   "doc": "10:00-12:00 vs intervals touching / 1 min inside / inside => overlap only when really sharing time",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut05_overlap_uses_half_open_intervals",
+   "case": "2026-12-07 10:30-2026-12-07 11:00-True",
+   "requirements": [
+    "FR-10"
+   ],
+   "technique": "BVA",
+   "doc": "10:00-12:00 vs intervals touching / 1 min inside / inside => overlap only when really sharing time",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut06_late_return_boundary",
+   "case": "2026-12-07 11:50-False",
+   "requirements": [
+    "FR-28"
+   ],
+   "technique": "BVA",
+   "doc": "end 12:00, returned 11:50 / 12:00 / 12:01 => not late / not late / late",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut06_late_return_boundary",
+   "case": "2026-12-07 12:00-False",
+   "requirements": [
+    "FR-28"
+   ],
+   "technique": "BVA",
+   "doc": "end 12:00, returned 11:50 / 12:00 / 12:01 => not late / not late / late",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_lifecycle.py",
+   "function": "test_ut06_late_return_boundary",
+   "case": "2026-12-07 12:01-True",
+   "requirements": [
+    "FR-28"
+   ],
+   "technique": "BVA",
+   "doc": "end 12:00, returned 11:50 / 12:00 / 12:01 => not late / not late / late",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it01_user_is_stored_and_read_back",
+   "case": "",
+   "requirements": [
+    "FR-04",
+    "FR-02"
+   ],
+   "technique": "EP",
+   "doc": "add user, save login state 3 / 10:05, unknown ID => same values back, None",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it02_database_refuses_an_unknown_role",
+   "case": "",
+   "requirements": [
+    "FR-04"
+   ],
+   "technique": "EP",
+   "doc": "user with role ADMIN => IntegrityError from the CHECK constraint",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it03_database_refuses_end_before_start",
+   "case": "",
+   "requirements": [
+    "FR-09"
+   ],
+   "technique": "BVA",
+   "doc": "end 2 h before start / end = start => IntegrityError",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it04_blocking_uses_half_open_intervals",
+   "case": "",
+   "requirements": [
+    "FR-10"
+   ],
+   "technique": "BVA",
+   "doc": "APPROVED 10:00-12:00 vs 09-10, 12-13, 09-10:01, 11:59-13, other resource => only the two real overlaps",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it05_only_active_reservations_block_and_count",
+   "case": "PENDING-True",
+   "requirements": [
+    "FR-10",
+    "FR-14",
+    "BR-06"
+   ],
+   "technique": "EP",
+   "doc": "one reservation in each of the 9 statuses => only the 4 active ones block and count",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it05_only_active_reservations_block_and_count",
+   "case": "APPROVED-True",
+   "requirements": [
+    "FR-10",
+    "FR-14",
+    "BR-06"
+   ],
+   "technique": "EP",
+   "doc": "one reservation in each of the 9 statuses => only the 4 active ones block and count",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it05_only_active_reservations_block_and_count",
+   "case": "CHECKED_OUT-True",
+   "requirements": [
+    "FR-10",
+    "FR-14",
+    "BR-06"
+   ],
+   "technique": "EP",
+   "doc": "one reservation in each of the 9 statuses => only the 4 active ones block and count",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it05_only_active_reservations_block_and_count",
+   "case": "OVERDUE-True",
+   "requirements": [
+    "FR-10",
+    "FR-14",
+    "BR-06"
+   ],
+   "technique": "EP",
+   "doc": "one reservation in each of the 9 statuses => only the 4 active ones block and count",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it05_only_active_reservations_block_and_count",
+   "case": "REJECTED-False",
+   "requirements": [
+    "FR-10",
+    "FR-14",
+    "BR-06"
+   ],
+   "technique": "EP",
+   "doc": "one reservation in each of the 9 statuses => only the 4 active ones block and count",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it05_only_active_reservations_block_and_count",
+   "case": "CANCELLED-False",
+   "requirements": [
+    "FR-10",
+    "FR-14",
+    "BR-06"
+   ],
+   "technique": "EP",
+   "doc": "one reservation in each of the 9 statuses => only the 4 active ones block and count",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it05_only_active_reservations_block_and_count",
+   "case": "EXPIRED-False",
+   "requirements": [
+    "FR-10",
+    "FR-14",
+    "BR-06"
+   ],
+   "technique": "EP",
+   "doc": "one reservation in each of the 9 statuses => only the 4 active ones block and count",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it05_only_active_reservations_block_and_count",
+   "case": "NO_SHOW-False",
+   "requirements": [
+    "FR-10",
+    "FR-14",
+    "BR-06"
+   ],
+   "technique": "EP",
+   "doc": "one reservation in each of the 9 statuses => only the 4 active ones block and count",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it05_only_active_reservations_block_and_count",
+   "case": "RETURNED-False",
+   "requirements": [
+    "FR-10",
+    "FR-14",
+    "BR-06"
+   ],
+   "technique": "EP",
+   "doc": "one reservation in each of the 9 statuses => only the 4 active ones block and count",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it06_to_expire_boundary",
+   "case": "",
+   "requirements": [
+    "FR-24"
+   ],
+   "technique": "BVA",
+   "doc": "PENDING from 10:00 at 09:59 / 10:00 => not due / due (AC-24.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it07_to_no_show_boundary",
+   "case": "",
+   "requirements": [
+    "FR-26",
+    "BR-07"
+   ],
+   "technique": "BVA",
+   "doc": "APPROVED from 10:00 at 10:30 / 10:31 => not due / due (AC-26.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it08_to_overdue_boundary",
+   "case": "",
+   "requirements": [
+    "FR-27"
+   ],
+   "technique": "BVA",
+   "doc": "CHECKED_OUT until 12:00 at 12:00 / 12:01 => not due / due (AC-27.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it09_not_started_returns_only_future_pending_and_approved",
+   "case": "",
+   "requirements": [
+    "FR-30"
+   ],
+   "technique": "EP",
+   "doc": "5 reservations around now 10:00 => only APPROVED 10:01 and PENDING next day",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it10_on_loan_finds_the_borrower_who_still_has_the_item",
+   "case": "",
+   "requirements": [
+    "FR-25"
+   ],
+   "technique": "EP",
+   "doc": "OVERDUE A + APPROVED B on CAM-01 => on_loan returns A",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it11_last_late_return",
+   "case": "",
+   "requirements": [
+    "FR-21"
+   ],
+   "technique": "EP",
+   "doc": "returns on time, 30 min late, 3 h late => latest late return; none for another user",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it12_failed_command_leaves_the_database_unchanged",
+   "case": "",
+   "requirements": [
+    "NFR-08"
+   ],
+   "technique": "EP",
+   "doc": "insert + status change, then error inside the transaction => nothing stored",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it13_nested_failure_rolls_back_only_the_inner_part",
+   "case": "",
+   "requirements": [
+    "NFR-08"
+   ],
+   "technique": "EP",
+   "doc": "outer insert ok, inner status change fails => insert kept, status unchanged",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it14_audit_entry_must_be_about_exactly_one_thing",
+   "case": "",
+   "requirements": [
+    "FR-32"
+   ],
+   "technique": "EP",
+   "doc": "entry about nothing / about two things / about one => refused, refused, stored; SYSTEM for no actor",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it15_audit_log_is_append_only",
+   "case": "",
+   "requirements": [
+    "NFR-11"
+   ],
+   "technique": "EP",
+   "doc": "UPDATE and DELETE on audit_log => aborted by the triggers, entry still there",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it16_one_damage_report_per_reservation",
+   "case": "",
+   "requirements": [
+    "FR-29"
+   ],
+   "technique": "EP",
+   "doc": "second report / blank description for the same reservation => IntegrityError",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it17_resource_filters",
+   "case": "",
+   "requirements": [
+    "FR-07"
+   ],
+   "technique": "EP",
+   "doc": "filters type, category in other case, status, combination => matching resources only",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it18_update_stores_every_lifecycle_field",
+   "case": "",
+   "requirements": [
+    "FR-28"
+   ],
+   "technique": "EP",
+   "doc": "reservation checked out and returned DAMAGED late => all fields read back equal",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it19_pending_list_is_ordered_by_start",
+   "case": "",
+   "requirements": [
+    "FR-22"
+   ],
+   "technique": "EP",
+   "doc": "PENDING 09.12, PENDING 08.12, APPROVED 07.12 => 08.12, 09.12",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_repositories.py",
+   "function": "test_it20_unknown_foreign_keys_are_refused",
+   "case": "",
+   "requirements": [
+    "FR-09"
+   ],
+   "technique": "EP",
+   "doc": "reservation for unknown user / unknown resource => IntegrityError",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut09_role_policies_hold_the_limits_of_the_rule_table",
+   "case": "",
+   "requirements": [
+    "BR-02",
+    "BR-05",
+    "BR-06",
+    "BR-08"
+   ],
+   "technique": "EP",
+   "doc": "StudentPolicy, StaffPolicy => 14 d / 72 h / 2 / 7 d and 30 d / 168 h / 5 / no block",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut10_decision_table_for_access_and_approval",
+   "case": "True-STUDENT-STUDENT-True-True",
+   "requirements": [
+    "FR-15",
+    "FR-17"
+   ],
+   "technique": "DT",
+   "doc": "resource flags x requester role => may book? needs approval? (AC-15.1, AC-17.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut10_decision_table_for_access_and_approval",
+   "case": "True-STUDENT-STAFF-True-False",
+   "requirements": [
+    "FR-15",
+    "FR-17"
+   ],
+   "technique": "DT",
+   "doc": "resource flags x requester role => may book? needs approval? (AC-15.1, AC-17.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut10_decision_table_for_access_and_approval",
+   "case": "False-STUDENT-STUDENT-True-False",
+   "requirements": [
+    "FR-15",
+    "FR-17"
+   ],
+   "technique": "DT",
+   "doc": "resource flags x requester role => may book? needs approval? (AC-15.1, AC-17.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut10_decision_table_for_access_and_approval",
+   "case": "False-STUDENT-STAFF-True-False",
+   "requirements": [
+    "FR-15",
+    "FR-17"
+   ],
+   "technique": "DT",
+   "doc": "resource flags x requester role => may book? needs approval? (AC-15.1, AC-17.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut10_decision_table_for_access_and_approval",
+   "case": "True-STAFF-STUDENT-False-True",
+   "requirements": [
+    "FR-15",
+    "FR-17"
+   ],
+   "technique": "DT",
+   "doc": "resource flags x requester role => may book? needs approval? (AC-15.1, AC-17.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut10_decision_table_for_access_and_approval",
+   "case": "False-STAFF-STAFF-True-False",
+   "requirements": [
+    "FR-15",
+    "FR-17"
+   ],
+   "technique": "DT",
+   "doc": "resource flags x requester role => may book? needs approval? (AC-15.1, AC-17.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut11_limits_are_written_like_in_the_spec",
+   "case": "30-30 min",
+   "requirements": [
+    "FR-18",
+    "NFR-04"
+   ],
+   "technique": "EP",
+   "doc": "30, 60, 240, 270, 4320 minutes => \"30 min\", \"60 min\", \"4 h\", \"4 h 30 min\", \"72 h\"",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut11_limits_are_written_like_in_the_spec",
+   "case": "60-60 min",
+   "requirements": [
+    "FR-18",
+    "NFR-04"
+   ],
+   "technique": "EP",
+   "doc": "30, 60, 240, 270, 4320 minutes => \"30 min\", \"60 min\", \"4 h\", \"4 h 30 min\", \"72 h\"",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut11_limits_are_written_like_in_the_spec",
+   "case": "240-4 h",
+   "requirements": [
+    "FR-18",
+    "NFR-04"
+   ],
+   "technique": "EP",
+   "doc": "30, 60, 240, 270, 4320 minutes => \"30 min\", \"60 min\", \"4 h\", \"4 h 30 min\", \"72 h\"",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut11_limits_are_written_like_in_the_spec",
+   "case": "270-4 h 30 min",
+   "requirements": [
+    "FR-18",
+    "NFR-04"
+   ],
+   "technique": "EP",
+   "doc": "30, 60, 240, 270, 4320 minutes => \"30 min\", \"60 min\", \"4 h\", \"4 h 30 min\", \"72 h\"",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut11_limits_are_written_like_in_the_spec",
+   "case": "4320-72 h",
+   "requirements": [
+    "FR-18",
+    "NFR-04"
+   ],
+   "technique": "EP",
+   "doc": "30, 60, 240, 270, 4320 minutes => \"30 min\", \"60 min\", \"4 h\", \"4 h 30 min\", \"72 h\"",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut12_lead_time_boundary",
+   "case": "2026-12-01 10:59-False",
+   "requirements": [
+    "FR-11",
+    "BR-01",
+    "NFR-04"
+   ],
+   "technique": "BVA",
+   "doc": "now 10:00, start 10:59 / 11:00 / 09:00 => refused BR-01 with \"60 min\" / accepted / refused (AC-11.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut12_lead_time_boundary",
+   "case": "2026-12-01 11:00-True",
+   "requirements": [
+    "FR-11",
+    "BR-01",
+    "NFR-04"
+   ],
+   "technique": "BVA",
+   "doc": "now 10:00, start 10:59 / 11:00 / 09:00 => refused BR-01 with \"60 min\" / accepted / refused (AC-11.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut12_lead_time_boundary",
+   "case": "2026-12-01 09:00-False",
+   "requirements": [
+    "FR-11",
+    "BR-01",
+    "NFR-04"
+   ],
+   "technique": "BVA",
+   "doc": "now 10:00, start 10:59 / 11:00 / 09:00 => refused BR-01 with \"60 min\" / accepted / refused (AC-11.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut13_horizon_boundary_per_role",
+   "case": "STUDENT-2026-12-15 10:00-True",
+   "requirements": [
+    "FR-12",
+    "BR-02",
+    "NFR-04"
+   ],
+   "technique": "BVA",
+   "doc": "now 01.12 10:00: Student 15.12 10:00 / 10:01, Staff 31.12 10:00 / 10:01 => ok / BR-02 (AC-12.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut13_horizon_boundary_per_role",
+   "case": "STUDENT-2026-12-15 10:01-False",
+   "requirements": [
+    "FR-12",
+    "BR-02",
+    "NFR-04"
+   ],
+   "technique": "BVA",
+   "doc": "now 01.12 10:00: Student 15.12 10:00 / 10:01, Staff 31.12 10:00 / 10:01 => ok / BR-02 (AC-12.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut13_horizon_boundary_per_role",
+   "case": "STAFF-2026-12-31 10:00-True",
+   "requirements": [
+    "FR-12",
+    "BR-02",
+    "NFR-04"
+   ],
+   "technique": "BVA",
+   "doc": "now 01.12 10:00: Student 15.12 10:00 / 10:01, Staff 31.12 10:00 / 10:01 => ok / BR-02 (AC-12.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut13_horizon_boundary_per_role",
+   "case": "STAFF-2026-12-31 10:01-False",
+   "requirements": [
+    "FR-12",
+    "BR-02",
+    "NFR-04"
+   ],
+   "technique": "BVA",
+   "doc": "now 01.12 10:00: Student 15.12 10:00 / 10:01, Staff 31.12 10:00 / 10:01 => ok / BR-02 (AC-12.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut14_length_boundaries",
+   "case": "resource0-STUDENT-2026-12-02 10:29-BR-03",
+   "requirements": [
+    "FR-13",
+    "BR-03",
+    "BR-04",
+    "BR-05",
+    "NFR-04"
+   ],
+   "technique": "BVA",
+   "doc": "start 02.12 10:00, room 29 min / 30 min / 4 h / 4 h 1 min, equipment 72 h / 168 h +- 1 min (AC-13)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut14_length_boundaries",
+   "case": "resource1-STUDENT-2026-12-02 10:30-None",
+   "requirements": [
+    "FR-13",
+    "BR-03",
+    "BR-04",
+    "BR-05",
+    "NFR-04"
+   ],
+   "technique": "BVA",
+   "doc": "start 02.12 10:00, room 29 min / 30 min / 4 h / 4 h 1 min, equipment 72 h / 168 h +- 1 min (AC-13)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut14_length_boundaries",
+   "case": "resource2-STUDENT-2026-12-02 14:00-None",
+   "requirements": [
+    "FR-13",
+    "BR-03",
+    "BR-04",
+    "BR-05",
+    "NFR-04"
+   ],
+   "technique": "BVA",
+   "doc": "start 02.12 10:00, room 29 min / 30 min / 4 h / 4 h 1 min, equipment 72 h / 168 h +- 1 min (AC-13)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut14_length_boundaries",
+   "case": "resource3-STUDENT-2026-12-02 14:01-BR-04",
+   "requirements": [
+    "FR-13",
+    "BR-03",
+    "BR-04",
+    "BR-05",
+    "NFR-04"
+   ],
+   "technique": "BVA",
+   "doc": "start 02.12 10:00, room 29 min / 30 min / 4 h / 4 h 1 min, equipment 72 h / 168 h +- 1 min (AC-13)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut14_length_boundaries",
+   "case": "None-STUDENT-2026-12-05 10:00-None",
+   "requirements": [
+    "FR-13",
+    "BR-03",
+    "BR-04",
+    "BR-05",
+    "NFR-04"
+   ],
+   "technique": "BVA",
+   "doc": "start 02.12 10:00, room 29 min / 30 min / 4 h / 4 h 1 min, equipment 72 h / 168 h +- 1 min (AC-13)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut14_length_boundaries",
+   "case": "None-STUDENT-2026-12-05 10:01-BR-05",
+   "requirements": [
+    "FR-13",
+    "BR-03",
+    "BR-04",
+    "BR-05",
+    "NFR-04"
+   ],
+   "technique": "BVA",
+   "doc": "start 02.12 10:00, room 29 min / 30 min / 4 h / 4 h 1 min, equipment 72 h / 168 h +- 1 min (AC-13)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut14_length_boundaries",
+   "case": "None-STAFF-2026-12-09 10:00-None",
+   "requirements": [
+    "FR-13",
+    "BR-03",
+    "BR-04",
+    "BR-05",
+    "NFR-04"
+   ],
+   "technique": "BVA",
+   "doc": "start 02.12 10:00, room 29 min / 30 min / 4 h / 4 h 1 min, equipment 72 h / 168 h +- 1 min (AC-13)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut14_length_boundaries",
+   "case": "None-STAFF-2026-12-09 10:01-BR-05",
+   "requirements": [
+    "FR-13",
+    "BR-03",
+    "BR-04",
+    "BR-05",
+    "NFR-04"
+   ],
+   "technique": "BVA",
+   "doc": "start 02.12 10:00, room 29 min / 30 min / 4 h / 4 h 1 min, equipment 72 h / 168 h +- 1 min (AC-13)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut15_active_limit_boundary",
+   "case": "STUDENT-1-True",
+   "requirements": [
+    "FR-14",
+    "BR-06",
+    "NFR-04"
+   ],
+   "technique": "BVA",
+   "doc": "Student with 1 / 2 active, Staff with 4 / 5 active => ok / BR-06 (AC-14)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut15_active_limit_boundary",
+   "case": "STUDENT-2-False",
+   "requirements": [
+    "FR-14",
+    "BR-06",
+    "NFR-04"
+   ],
+   "technique": "BVA",
+   "doc": "Student with 1 / 2 active, Staff with 4 / 5 active => ok / BR-06 (AC-14)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut15_active_limit_boundary",
+   "case": "STAFF-4-True",
+   "requirements": [
+    "FR-14",
+    "BR-06",
+    "NFR-04"
+   ],
+   "technique": "BVA",
+   "doc": "Student with 1 / 2 active, Staff with 4 / 5 active => ok / BR-06 (AC-14)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut15_active_limit_boundary",
+   "case": "STAFF-5-False",
+   "requirements": [
+    "FR-14",
+    "BR-06",
+    "NFR-04"
+   ],
+   "technique": "BVA",
+   "doc": "Student with 1 / 2 active, Staff with 4 / 5 active => ok / BR-06 (AC-14)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut16_only_available_resources_can_be_booked",
+   "case": "AVAILABLE-True",
+   "requirements": [
+    "FR-16"
+   ],
+   "technique": "EP",
+   "doc": "resource AVAILABLE / MAINTENANCE / RETIRED => ok / FR-16 / FR-16 (AC-16.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut16_only_available_resources_can_be_booked",
+   "case": "MAINTENANCE-False",
+   "requirements": [
+    "FR-16"
+   ],
+   "technique": "EP",
+   "doc": "resource AVAILABLE / MAINTENANCE / RETIRED => ok / FR-16 / FR-16 (AC-16.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut16_only_available_resources_can_be_booked",
+   "case": "RETIRED-False",
+   "requirements": [
+    "FR-16"
+   ],
+   "technique": "EP",
+   "doc": "resource AVAILABLE / MAINTENANCE / RETIRED => ok / FR-16 / FR-16 (AC-16.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut17_minimum_role_rule",
+   "case": "",
+   "requirements": [
+    "FR-15"
+   ],
+   "technique": "EP",
+   "doc": "Staff-only oscilloscope requested by Student / Staff => FR-15 / ok (AC-15.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut18_late_return_block_boundary",
+   "case": "STUDENT-2026-12-01 10:00-2026-12-08 09:59-False",
+   "requirements": [
+    "FR-21",
+    "BR-08",
+    "NFR-04"
+   ],
+   "technique": "BVA",
+   "doc": "late return 01.12 10:00, request at 08.12 09:59 / 10:00, Staff, no late return => BR-08 / ok (AC-21)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut18_late_return_block_boundary",
+   "case": "STUDENT-2026-12-01 10:00-2026-12-08 10:00-True",
+   "requirements": [
+    "FR-21",
+    "BR-08",
+    "NFR-04"
+   ],
+   "technique": "BVA",
+   "doc": "late return 01.12 10:00, request at 08.12 09:59 / 10:00, Staff, no late return => BR-08 / ok (AC-21)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut18_late_return_block_boundary",
+   "case": "STAFF-2026-12-01 10:00-2026-12-02 10:00-True",
+   "requirements": [
+    "FR-21",
+    "BR-08",
+    "NFR-04"
+   ],
+   "technique": "BVA",
+   "doc": "late return 01.12 10:00, request at 08.12 09:59 / 10:00, Staff, no late return => BR-08 / ok (AC-21)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut18_late_return_block_boundary",
+   "case": "STUDENT-None-2026-12-02 10:00-True",
+   "requirements": [
+    "FR-21",
+    "BR-08",
+    "NFR-04"
+   ],
+   "technique": "BVA",
+   "doc": "late return 01.12 10:00, request at 08.12 09:59 / 10:00, Staff, no late return => BR-08 / ok (AC-21)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut19_overlap_rule_hides_the_other_borrower",
+   "case": "",
+   "requirements": [
+    "FR-10",
+    "NFR-07"
+   ],
+   "technique": "EP",
+   "doc": "blocking reservation of user S2 => FR-10 message with the busy time but without \"S2\"",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut20_all_violations_are_reported_together",
+   "case": "",
+   "requirements": [
+    "FR-18",
+    "NFR-04"
+   ],
+   "technique": "EP",
+   "doc": "room 10:30-14:31 asked at 10:00 => BR-01 (\"60 min\") and BR-04 (\"4 h\") in one list (AC-18.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut21_every_rule_names_its_id_and_its_limit",
+   "case": "",
+   "requirements": [
+    "FR-18",
+    "NFR-04"
+   ],
+   "technique": "EP",
+   "doc": "worst possible request => 7 violations (BR-01 and BR-02 exclude each other), each with ID and limit",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_rules.py",
+   "function": "test_ut22_role_policy_is_abstract",
+   "case": "",
+   "requirements": [
+    "FR-17"
+   ],
+   "technique": "EP",
+   "doc": "RolePolicy() without a role => TypeError (only StudentPolicy and StaffPolicy can exist)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it21_login_with_valid_and_invalid_pin",
+   "case": "",
+   "requirements": [
+    "FR-01"
+   ],
+   "technique": "EP",
+   "doc": "S1 with 1234 / 9999 / unknown ID => session STUDENT / \"invalid user ID or PIN\" twice (AC-01.1, AC-01.2)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it22_third_failed_login_locks_for_exactly_5_minutes",
+   "case": "",
+   "requirements": [
+    "FR-02",
+    "BR-09"
+   ],
+   "technique": "BVA",
+   "doc": "3 wrong PINs at 10:00, correct PIN at 10:04 / 10:05 => \"locked until 10:05\" / session (AC-02.1, AC-02.2)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it23_register_user_pin_length_and_duplicate_id",
+   "case": "123-False",
+   "requirements": [
+    "FR-04",
+    "FR-01"
+   ],
+   "technique": "BVA",
+   "doc": "PIN 3 / 4 / 6 / 7 digits / letters, then the same ID again => refused / created and can log in (AC-04)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it23_register_user_pin_length_and_duplicate_id",
+   "case": "1234-True",
+   "requirements": [
+    "FR-04",
+    "FR-01"
+   ],
+   "technique": "BVA",
+   "doc": "PIN 3 / 4 / 6 / 7 digits / letters, then the same ID again => refused / created and can log in (AC-04)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it23_register_user_pin_length_and_duplicate_id",
+   "case": "123456-True",
+   "requirements": [
+    "FR-04",
+    "FR-01"
+   ],
+   "technique": "BVA",
+   "doc": "PIN 3 / 4 / 6 / 7 digits / letters, then the same ID again => refused / created and can log in (AC-04)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it23_register_user_pin_length_and_duplicate_id",
+   "case": "1234567-False",
+   "requirements": [
+    "FR-04",
+    "FR-01"
+   ],
+   "technique": "BVA",
+   "doc": "PIN 3 / 4 / 6 / 7 digits / letters, then the same ID again => refused / created and can log in (AC-04)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it23_register_user_pin_length_and_duplicate_id",
+   "case": "12a4-False",
+   "requirements": [
+    "FR-04",
+    "FR-01"
+   ],
+   "technique": "BVA",
+   "doc": "PIN 3 / 4 / 6 / 7 digits / letters, then the same ID again => refused / created and can log in (AC-04)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it24_pins_are_stored_only_as_salted_pbkdf2_hashes",
+   "case": "",
+   "requirements": [
+    "NFR-05"
+   ],
+   "technique": "INSPECT",
+   "doc": "register two users with PIN 482913 => no \"482913\" anywhere in the database, different salts and hashes",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it25_add_resource_validation",
+   "case": "",
+   "requirements": [
+    "FR-05",
+    "FR-32"
+   ],
+   "technique": "EP",
+   "doc": "resource without name / with type TRUCK / valid camera => FR-05 / FR-05 / AVAILABLE + 1 audit entry (AC-05.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it26_resource_status_changes_and_retired_is_final",
+   "case": "",
+   "requirements": [
+    "FR-06",
+    "FR-32"
+   ],
+   "technique": "ST",
+   "doc": "AVAILABLE -> MAINTENANCE -> AVAILABLE -> RETIRED -> AVAILABLE => ok, ok, ok, refused; 3 audit entries (AC-06)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it27_list_resources_with_filters",
+   "case": "",
+   "requirements": [
+    "FR-07"
+   ],
+   "technique": "EP",
+   "doc": "filter type ROOM / status AVAILABLE after LAP-01 -> MAINTENANCE => only R-204 / no LAP-01 (AC-07.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it28_schedule_hides_names_from_borrowers",
+   "case": "",
+   "requirements": [
+    "FR-08",
+    "NFR-07"
+   ],
+   "technique": "EP",
+   "doc": "S1 holds CAM-01 12:00-14:00 on 01.12; S2 / Lab Manager view the day => \"Busy\" / \"S1\" (AC-08.1, AC-08.2)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it29_valid_request_creates_one_reservation",
+   "case": "",
+   "requirements": [
+    "FR-09",
+    "FR-32"
+   ],
+   "technique": "UC",
+   "doc": "S1 books LAP-01 02.12 10:00-12:00 => one APPROVED reservation owned by S1, audit \"- -> APPROVED\" (AC-09.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it30_overlap_with_an_approved_reservation",
+   "case": "2026-12-02 11:00-2026-12-02 13:00-False",
+   "requirements": [
+    "FR-10"
+   ],
+   "technique": "BVA",
+   "doc": "APPROVED 10:00-12:00, new 11:00-13:00 / 09:00-10:00 / 12:00-14:00 => FR-10 / ok / ok (AC-10.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it30_overlap_with_an_approved_reservation",
+   "case": "2026-12-02 09:00-2026-12-02 10:00-True",
+   "requirements": [
+    "FR-10"
+   ],
+   "technique": "BVA",
+   "doc": "APPROVED 10:00-12:00, new 11:00-13:00 / 09:00-10:00 / 12:00-14:00 => FR-10 / ok / ok (AC-10.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it30_overlap_with_an_approved_reservation",
+   "case": "2026-12-02 12:00-2026-12-02 14:00-True",
+   "requirements": [
+    "FR-10"
+   ],
+   "technique": "BVA",
+   "doc": "APPROVED 10:00-12:00, new 11:00-13:00 / 09:00-10:00 / 12:00-14:00 => FR-10 / ok / ok (AC-10.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it31_cancelled_reservation_does_not_block",
+   "case": "",
+   "requirements": [
+    "FR-10"
+   ],
+   "technique": "EP",
+   "doc": "CANCELLED 10:00-12:00, new request 10:00-12:00 => accepted (AC-10.2)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it32_lead_time_through_the_service",
+   "case": "2026-12-01 10:59-BR-01",
+   "requirements": [
+    "FR-11",
+    "BR-01"
+   ],
+   "technique": "BVA",
+   "doc": "now 10:00, start 10:59 / 11:00 => BR-01 / accepted (AC-11.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it32_lead_time_through_the_service",
+   "case": "2026-12-01 11:00-None",
+   "requirements": [
+    "FR-11",
+    "BR-01"
+   ],
+   "technique": "BVA",
+   "doc": "now 10:00, start 10:59 / 11:00 => BR-01 / accepted (AC-11.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it33_horizon_through_the_service",
+   "case": "student-2026-12-15 10:00-True",
+   "requirements": [
+    "FR-12",
+    "BR-02"
+   ],
+   "technique": "BVA",
+   "doc": "now 01.12 10:00: Student 15.12 10:00 / 10:01, Staff 31.12 10:00 / 10:01 => ok / BR-02 (AC-12.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it33_horizon_through_the_service",
+   "case": "student-2026-12-15 10:01-False",
+   "requirements": [
+    "FR-12",
+    "BR-02"
+   ],
+   "technique": "BVA",
+   "doc": "now 01.12 10:00: Student 15.12 10:00 / 10:01, Staff 31.12 10:00 / 10:01 => ok / BR-02 (AC-12.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it33_horizon_through_the_service",
+   "case": "staff-2026-12-31 10:00-True",
+   "requirements": [
+    "FR-12",
+    "BR-02"
+   ],
+   "technique": "BVA",
+   "doc": "now 01.12 10:00: Student 15.12 10:00 / 10:01, Staff 31.12 10:00 / 10:01 => ok / BR-02 (AC-12.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it33_horizon_through_the_service",
+   "case": "staff-2026-12-31 10:01-False",
+   "requirements": [
+    "FR-12",
+    "BR-02"
+   ],
+   "technique": "BVA",
+   "doc": "now 01.12 10:00: Student 15.12 10:00 / 10:01, Staff 31.12 10:00 / 10:01 => ok / BR-02 (AC-12.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it34_length_limits_through_the_service",
+   "case": "R-204-student-2026-12-02 10:29-BR-03",
+   "requirements": [
+    "FR-13",
+    "BR-03",
+    "BR-04",
+    "BR-05"
+   ],
+   "technique": "BVA",
+   "doc": "start 02.12 10:00: room 29 min / 30 min / 4 h / 4 h 1 min; laptop 72 h / 168 h +- 1 min (AC-13.1, AC-13.2)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it34_length_limits_through_the_service",
+   "case": "R-204-student-2026-12-02 10:30-None",
+   "requirements": [
+    "FR-13",
+    "BR-03",
+    "BR-04",
+    "BR-05"
+   ],
+   "technique": "BVA",
+   "doc": "start 02.12 10:00: room 29 min / 30 min / 4 h / 4 h 1 min; laptop 72 h / 168 h +- 1 min (AC-13.1, AC-13.2)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it34_length_limits_through_the_service",
+   "case": "R-204-student-2026-12-02 14:00-None",
+   "requirements": [
+    "FR-13",
+    "BR-03",
+    "BR-04",
+    "BR-05"
+   ],
+   "technique": "BVA",
+   "doc": "start 02.12 10:00: room 29 min / 30 min / 4 h / 4 h 1 min; laptop 72 h / 168 h +- 1 min (AC-13.1, AC-13.2)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it34_length_limits_through_the_service",
+   "case": "R-204-student-2026-12-02 14:01-BR-04",
+   "requirements": [
+    "FR-13",
+    "BR-03",
+    "BR-04",
+    "BR-05"
+   ],
+   "technique": "BVA",
+   "doc": "start 02.12 10:00: room 29 min / 30 min / 4 h / 4 h 1 min; laptop 72 h / 168 h +- 1 min (AC-13.1, AC-13.2)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it34_length_limits_through_the_service",
+   "case": "LAP-01-student-2026-12-05 10:00-None",
+   "requirements": [
+    "FR-13",
+    "BR-03",
+    "BR-04",
+    "BR-05"
+   ],
+   "technique": "BVA",
+   "doc": "start 02.12 10:00: room 29 min / 30 min / 4 h / 4 h 1 min; laptop 72 h / 168 h +- 1 min (AC-13.1, AC-13.2)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it34_length_limits_through_the_service",
+   "case": "LAP-01-student-2026-12-05 10:01-BR-05",
+   "requirements": [
+    "FR-13",
+    "BR-03",
+    "BR-04",
+    "BR-05"
+   ],
+   "technique": "BVA",
+   "doc": "start 02.12 10:00: room 29 min / 30 min / 4 h / 4 h 1 min; laptop 72 h / 168 h +- 1 min (AC-13.1, AC-13.2)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it34_length_limits_through_the_service",
+   "case": "LAP-01-staff-2026-12-09 10:00-None",
+   "requirements": [
+    "FR-13",
+    "BR-03",
+    "BR-04",
+    "BR-05"
+   ],
+   "technique": "BVA",
+   "doc": "start 02.12 10:00: room 29 min / 30 min / 4 h / 4 h 1 min; laptop 72 h / 168 h +- 1 min (AC-13.1, AC-13.2)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it34_length_limits_through_the_service",
+   "case": "LAP-01-staff-2026-12-09 10:01-BR-05",
+   "requirements": [
+    "FR-13",
+    "BR-03",
+    "BR-04",
+    "BR-05"
+   ],
+   "technique": "BVA",
+   "doc": "start 02.12 10:00: room 29 min / 30 min / 4 h / 4 h 1 min; laptop 72 h / 168 h +- 1 min (AC-13.1, AC-13.2)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it35_active_reservation_limit_per_role",
+   "case": "",
+   "requirements": [
+    "FR-14",
+    "BR-06"
+   ],
+   "technique": "BVA",
+   "doc": "Student: 2 active => 3rd refused; 1 active + 1 CANCELLED => accepted. Staff: 5 active => 6th refused (AC-14)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it36_staff_only_and_unavailable_resources",
+   "case": "",
+   "requirements": [
+    "FR-15",
+    "FR-16"
+   ],
+   "technique": "EP",
+   "doc": "Student / Staff ask for OSC-01 (Staff only); CAM-01 in MAINTENANCE => FR-15 / ok; FR-16 (AC-15.1, AC-16.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it37_initial_status_decision_table",
+   "case": "CAM-01-student-PENDING",
+   "requirements": [
+    "FR-17"
+   ],
+   "technique": "DT",
+   "doc": "requires approval yes/no x Student/Staff => PENDING only for yes + Student (AC-17.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it37_initial_status_decision_table",
+   "case": "CAM-01-staff-APPROVED",
+   "requirements": [
+    "FR-17"
+   ],
+   "technique": "DT",
+   "doc": "requires approval yes/no x Student/Staff => PENDING only for yes + Student (AC-17.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it37_initial_status_decision_table",
+   "case": "LAP-01-student-APPROVED",
+   "requirements": [
+    "FR-17"
+   ],
+   "technique": "DT",
+   "doc": "requires approval yes/no x Student/Staff => PENDING only for yes + Student (AC-17.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it37_initial_status_decision_table",
+   "case": "LAP-01-staff-APPROVED",
+   "requirements": [
+    "FR-17"
+   ],
+   "technique": "DT",
+   "doc": "requires approval yes/no x Student/Staff => PENDING only for yes + Student (AC-17.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it38_refusal_lists_every_violated_rule_with_its_limit",
+   "case": "",
+   "requirements": [
+    "FR-18",
+    "NFR-04"
+   ],
+   "technique": "EP",
+   "doc": "room 10:30-14:31 requested at 10:00 => BR-01 \"60 min\" and BR-04 \"4 h\" in one refusal (AC-18.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it39_cancel_rules",
+   "case": "",
+   "requirements": [
+    "FR-19"
+   ],
+   "technique": "ST",
+   "doc": "owner cancels APPROVED before start => CANCELLED; after start / other user / CHECKED_OUT => FR-19 (AC-19)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it40_own_list_newest_first_with_reject_reason",
+   "case": "",
+   "requirements": [
+    "FR-20",
+    "NFR-07"
+   ],
+   "technique": "UC",
+   "doc": "S1 has 2 reservations (2nd rejected \"lens is broken\"), S2 has 1 => S1 sees his 2, newest first, with reason",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it41_booking_block_after_a_late_return",
+   "case": "student-2026-12-08 09:59-False",
+   "requirements": [
+    "FR-21",
+    "BR-08"
+   ],
+   "technique": "BVA",
+   "doc": "late return at 01.12 10:00; request made 08.12 09:59 / 10:00; Staff => BR-08 / ok / no block (AC-21)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it41_booking_block_after_a_late_return",
+   "case": "student-2026-12-08 10:00-True",
+   "requirements": [
+    "FR-21",
+    "BR-08"
+   ],
+   "technique": "BVA",
+   "doc": "late return at 01.12 10:00; request made 08.12 09:59 / 10:00; Staff => BR-08 / ok / no block (AC-21)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it41_booking_block_after_a_late_return",
+   "case": "staff-2026-12-02 10:00-True",
+   "requirements": [
+    "FR-21",
+    "BR-08"
+   ],
+   "technique": "BVA",
+   "doc": "late return at 01.12 10:00; request made 08.12 09:59 / 10:00; Staff => BR-08 / ok / no block (AC-21)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it42_pending_list_ordered_by_start",
+   "case": "",
+   "requirements": [
+    "FR-22"
+   ],
+   "technique": "UC",
+   "doc": "PENDING at 12:00, 09:00, 10:00 + one APPROVED => listed 09:00, 10:00, 12:00 (AC-22.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it43_approve_and_reject",
+   "case": "",
+   "requirements": [
+    "FR-23"
+   ],
+   "technique": "ST",
+   "doc": "approve => APPROVED; reject \"busy\" => FR-23; reject \"lens is broken\" => REJECTED; again => FR-23 (AC-23)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it44_pending_expires_at_start",
+   "case": "",
+   "requirements": [
+    "FR-24",
+    "FR-32"
+   ],
+   "technique": "BVA",
+   "doc": "PENDING starting 12:00: apply at 11:59 / 12:00 => PENDING / EXPIRED with actor SYSTEM (AC-24.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it45_no_show_frees_the_interval",
+   "case": "",
+   "requirements": [
+    "FR-26",
+    "BR-07",
+    "FR-10"
+   ],
+   "technique": "BVA",
+   "doc": "APPROVED 11:00-15:00 not picked up: 11:30 / 11:31 => APPROVED / NO_SHOW; then 12:45-13:45 accepted (AC-26.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it46_loan_becomes_overdue_after_end",
+   "case": "",
+   "requirements": [
+    "FR-27"
+   ],
+   "technique": "BVA",
+   "doc": "CHECKED_OUT, end 12:00: apply at 12:00 / 12:01 => CHECKED_OUT / OVERDUE (AC-27.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it47_changes_while_the_program_was_closed_are_applied_at_the_first_command",
+   "case": "",
+   "requirements": [
+    "FR-31"
+   ],
+   "technique": "UC",
+   "doc": "PENDING for 11:00, program \"closed\", restarted at 13:00 with new services => EXPIRED after apply (AC-31.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it48_check_out_window",
+   "case": "2026-12-01 10:44-BR-10",
+   "requirements": [
+    "FR-25",
+    "BR-10",
+    "BR-07"
+   ],
+   "technique": "BVA",
+   "doc": "APPROVED from 11:00: check-out at 10:44 / 10:45 / 11:30 / 11:31 => BR-10 / ok / ok / BR-07 (AC-25.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it48_check_out_window",
+   "case": "2026-12-01 10:45-None",
+   "requirements": [
+    "FR-25",
+    "BR-10",
+    "BR-07"
+   ],
+   "technique": "BVA",
+   "doc": "APPROVED from 11:00: check-out at 10:44 / 10:45 / 11:30 / 11:31 => BR-10 / ok / ok / BR-07 (AC-25.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it48_check_out_window",
+   "case": "2026-12-01 11:30-None",
+   "requirements": [
+    "FR-25",
+    "BR-10",
+    "BR-07"
+   ],
+   "technique": "BVA",
+   "doc": "APPROVED from 11:00: check-out at 10:44 / 10:45 / 11:30 / 11:31 => BR-10 / ok / ok / BR-07 (AC-25.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it48_check_out_window",
+   "case": "2026-12-01 11:31-BR-07",
+   "requirements": [
+    "FR-25",
+    "BR-10",
+    "BR-07"
+   ],
+   "technique": "BVA",
+   "doc": "APPROVED from 11:00: check-out at 10:44 / 10:45 / 11:30 / 11:31 => BR-10 / ok / ok / BR-07 (AC-25.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it49_check_out_needs_an_available_resource_and_an_approved_reservation",
+   "case": "",
+   "requirements": [
+    "FR-25"
+   ],
+   "technique": "EP",
+   "doc": "resource in MAINTENANCE; reservation PENDING => FR-25 both (AC-25.2)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it50_item_still_on_loan_blocks_the_next_check_out",
+   "case": "",
+   "requirements": [
+    "FR-25",
+    "FR-28"
+   ],
+   "technique": "UC",
+   "doc": "A 11-12 OVERDUE at 12:10: check-out of B 12-13 => FR-25 \"still on loan\"; after return 12:15 ok (AC-25.3)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it51_return_on_time_late_and_not_on_loan",
+   "case": "",
+   "requirements": [
+    "FR-28"
+   ],
+   "technique": "ST",
+   "doc": "return 11:50 (end 12:00) => not late; OVERDUE returned 12:20 => late; return of APPROVED => FR-28 (AC-28)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it52_damaged_return_creates_report_and_blocks_the_resource",
+   "case": "",
+   "requirements": [
+    "FR-29",
+    "FR-30",
+    "FR-32"
+   ],
+   "technique": "UC",
+   "doc": "DAMAGED, no text => FR-29; \"screen cracked\" => report, LAP-01 MAINTENANCE, later booking CANCELLED (AC-29)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it53_maintenance_cancels_only_reservations_that_have_not_started",
+   "case": "",
+   "requirements": [
+    "FR-30"
+   ],
+   "technique": "UC",
+   "doc": "at 10:00 LAP-01 -> MAINTENANCE: APPROVED 11:00 and PENDING 14:00 CANCELLED, CHECKED_OUT kept (AC-30.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it54_one_audit_entry_per_status_change_over_a_whole_lifecycle",
+   "case": "",
+   "requirements": [
+    "FR-32"
+   ],
+   "technique": "ST",
+   "doc": "request -> approve -> check out -> overdue -> return => 5 entries, oldest first, actors S1, M1, M1, SYSTEM, M1",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it55_audit_history_only_for_the_lab_manager",
+   "case": "",
+   "requirements": [
+    "FR-33",
+    "FR-03"
+   ],
+   "technique": "EP",
+   "doc": "Student asks for a history => \"not allowed for role STUDENT\"; manager without any ID => FR-33 (AC-33.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it56_every_lab_manager_function_is_refused_for_borrowers",
+   "case": "student-add resource",
+   "requirements": [
+    "FR-03",
+    "NFR-06"
+   ],
+   "technique": "EP",
+   "doc": "each of 10 Lab Manager commands run by Student and Staff => \"not allowed for role X\", no change (AC-03.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it56_every_lab_manager_function_is_refused_for_borrowers",
+   "case": "student-approve",
+   "requirements": [
+    "FR-03",
+    "NFR-06"
+   ],
+   "technique": "EP",
+   "doc": "each of 10 Lab Manager commands run by Student and Staff => \"not allowed for role X\", no change (AC-03.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it56_every_lab_manager_function_is_refused_for_borrowers",
+   "case": "student-audit history",
+   "requirements": [
+    "FR-03",
+    "NFR-06"
+   ],
+   "technique": "EP",
+   "doc": "each of 10 Lab Manager commands run by Student and Staff => \"not allowed for role X\", no change (AC-03.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it56_every_lab_manager_function_is_refused_for_borrowers",
+   "case": "student-change status",
+   "requirements": [
+    "FR-03",
+    "NFR-06"
+   ],
+   "technique": "EP",
+   "doc": "each of 10 Lab Manager commands run by Student and Staff => \"not allowed for role X\", no change (AC-03.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it56_every_lab_manager_function_is_refused_for_borrowers",
+   "case": "student-check out",
+   "requirements": [
+    "FR-03",
+    "NFR-06"
+   ],
+   "technique": "EP",
+   "doc": "each of 10 Lab Manager commands run by Student and Staff => \"not allowed for role X\", no change (AC-03.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it56_every_lab_manager_function_is_refused_for_borrowers",
+   "case": "student-extend loan",
+   "requirements": [
+    "FR-03",
+    "NFR-06"
+   ],
+   "technique": "EP",
+   "doc": "each of 10 Lab Manager commands run by Student and Staff => \"not allowed for role X\", no change (AC-03.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it56_every_lab_manager_function_is_refused_for_borrowers",
+   "case": "student-list pending",
+   "requirements": [
+    "FR-03",
+    "NFR-06"
+   ],
+   "technique": "EP",
+   "doc": "each of 10 Lab Manager commands run by Student and Staff => \"not allowed for role X\", no change (AC-03.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it56_every_lab_manager_function_is_refused_for_borrowers",
+   "case": "student-record return",
+   "requirements": [
+    "FR-03",
+    "NFR-06"
+   ],
+   "technique": "EP",
+   "doc": "each of 10 Lab Manager commands run by Student and Staff => \"not allowed for role X\", no change (AC-03.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it56_every_lab_manager_function_is_refused_for_borrowers",
+   "case": "student-register user",
+   "requirements": [
+    "FR-03",
+    "NFR-06"
+   ],
+   "technique": "EP",
+   "doc": "each of 10 Lab Manager commands run by Student and Staff => \"not allowed for role X\", no change (AC-03.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it56_every_lab_manager_function_is_refused_for_borrowers",
+   "case": "student-reject",
+   "requirements": [
+    "FR-03",
+    "NFR-06"
+   ],
+   "technique": "EP",
+   "doc": "each of 10 Lab Manager commands run by Student and Staff => \"not allowed for role X\", no change (AC-03.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it56_every_lab_manager_function_is_refused_for_borrowers",
+   "case": "staff-add resource",
+   "requirements": [
+    "FR-03",
+    "NFR-06"
+   ],
+   "technique": "EP",
+   "doc": "each of 10 Lab Manager commands run by Student and Staff => \"not allowed for role X\", no change (AC-03.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it56_every_lab_manager_function_is_refused_for_borrowers",
+   "case": "staff-approve",
+   "requirements": [
+    "FR-03",
+    "NFR-06"
+   ],
+   "technique": "EP",
+   "doc": "each of 10 Lab Manager commands run by Student and Staff => \"not allowed for role X\", no change (AC-03.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it56_every_lab_manager_function_is_refused_for_borrowers",
+   "case": "staff-audit history",
+   "requirements": [
+    "FR-03",
+    "NFR-06"
+   ],
+   "technique": "EP",
+   "doc": "each of 10 Lab Manager commands run by Student and Staff => \"not allowed for role X\", no change (AC-03.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it56_every_lab_manager_function_is_refused_for_borrowers",
+   "case": "staff-change status",
+   "requirements": [
+    "FR-03",
+    "NFR-06"
+   ],
+   "technique": "EP",
+   "doc": "each of 10 Lab Manager commands run by Student and Staff => \"not allowed for role X\", no change (AC-03.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it56_every_lab_manager_function_is_refused_for_borrowers",
+   "case": "staff-check out",
+   "requirements": [
+    "FR-03",
+    "NFR-06"
+   ],
+   "technique": "EP",
+   "doc": "each of 10 Lab Manager commands run by Student and Staff => \"not allowed for role X\", no change (AC-03.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it56_every_lab_manager_function_is_refused_for_borrowers",
+   "case": "staff-extend loan",
+   "requirements": [
+    "FR-03",
+    "NFR-06"
+   ],
+   "technique": "EP",
+   "doc": "each of 10 Lab Manager commands run by Student and Staff => \"not allowed for role X\", no change (AC-03.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it56_every_lab_manager_function_is_refused_for_borrowers",
+   "case": "staff-list pending",
+   "requirements": [
+    "FR-03",
+    "NFR-06"
+   ],
+   "technique": "EP",
+   "doc": "each of 10 Lab Manager commands run by Student and Staff => \"not allowed for role X\", no change (AC-03.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it56_every_lab_manager_function_is_refused_for_borrowers",
+   "case": "staff-record return",
+   "requirements": [
+    "FR-03",
+    "NFR-06"
+   ],
+   "technique": "EP",
+   "doc": "each of 10 Lab Manager commands run by Student and Staff => \"not allowed for role X\", no change (AC-03.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it56_every_lab_manager_function_is_refused_for_borrowers",
+   "case": "staff-register user",
+   "requirements": [
+    "FR-03",
+    "NFR-06"
+   ],
+   "technique": "EP",
+   "doc": "each of 10 Lab Manager commands run by Student and Staff => \"not allowed for role X\", no change (AC-03.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it56_every_lab_manager_function_is_refused_for_borrowers",
+   "case": "staff-reject",
+   "requirements": [
+    "FR-03",
+    "NFR-06"
+   ],
+   "technique": "EP",
+   "doc": "each of 10 Lab Manager commands run by Student and Staff => \"not allowed for role X\", no change (AC-03.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it57_borrower_functions_are_refused_for_the_lab_manager",
+   "case": "cancel",
+   "requirements": [
+    "FR-03"
+   ],
+   "technique": "EP",
+   "doc": "request / cancel / own list by the Lab Manager => \"not allowed for role LAB_MANAGER\" (AC-03.2, A-06)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it57_borrower_functions_are_refused_for_the_lab_manager",
+   "case": "my reservations",
+   "requirements": [
+    "FR-03"
+   ],
+   "technique": "EP",
+   "doc": "request / cancel / own list by the Lab Manager => \"not allowed for role LAB_MANAGER\" (AC-03.2, A-06)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it57_borrower_functions_are_refused_for_the_lab_manager",
+   "case": "request",
+   "requirements": [
+    "FR-03"
+   ],
+   "technique": "EP",
+   "doc": "request / cancel / own list by the Lab Manager => \"not allowed for role LAB_MANAGER\" (AC-03.2, A-06)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it58_refused_command_leaves_every_table_unchanged",
+   "case": "refused request",
+   "requirements": [
+    "NFR-08"
+   ],
+   "technique": "EP",
+   "doc": "refused request (2 violations), reject with short reason, return of a PENDING one => same database dump",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it58_refused_command_leaves_every_table_unchanged",
+   "case": "refused reject",
+   "requirements": [
+    "NFR-08"
+   ],
+   "technique": "EP",
+   "doc": "refused request (2 violations), reject with short reason, return of a PENDING one => same database dump",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it58_refused_command_leaves_every_table_unchanged",
+   "case": "failed return",
+   "requirements": [
+    "NFR-08"
+   ],
+   "technique": "EP",
+   "doc": "refused request (2 violations), reject with short reason, return of a PENDING one => same database dump",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it59_request_takes_at_most_200_ms_with_10000_reservations",
+   "case": "",
+   "requirements": [
+    "NFR-01",
+    "FR-10"
+   ],
+   "technique": "PERF",
+   "doc": "10 000 reservations in the database, one new request with all rule checks => at most 200 ms",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it60_extend_a_loan",
+   "case": "",
+   "requirements": [
+    "FR-45",
+    "FR-32"
+   ],
+   "technique": "UC",
+   "doc": "S1 has LAP-01 11:00-12:00 CHECKED_OUT, extend to 14:00 => end 14:00, CHECKED_OUT, note in audit (AC-45.1)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it61_only_a_checked_out_loan_and_only_once",
+   "case": "",
+   "requirements": [
+    "FR-45",
+    "BR-11"
+   ],
+   "technique": "ST",
+   "doc": "2nd extension => BR-11; APPROVED (not handed out) and OVERDUE loans => FR-45; earlier end => FR-45 (AC-45.2)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it62_extension_must_not_reach_the_next_booking",
+   "case": "2026-12-01 13:30-FR-10",
+   "requirements": [
+    "FR-45",
+    "FR-10"
+   ],
+   "technique": "BVA",
+   "doc": "next reservation of LAP-01 from 13:00; extend 11-12 loan to 13:30 / 13:00 => FR-10 / ok (AC-45.3)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it62_extension_must_not_reach_the_next_booking",
+   "case": "2026-12-01 13:00-None",
+   "requirements": [
+    "FR-45",
+    "FR-10"
+   ],
+   "technique": "BVA",
+   "doc": "next reservation of LAP-01 from 13:00; extend 11-12 loan to 13:30 / 13:00 => FR-10 / ok (AC-45.3)",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it63_extension_keeps_the_length_limits",
+   "case": "LAP-01-2026-12-04 11:00-None",
+   "requirements": [
+    "FR-45",
+    "BR-04",
+    "BR-05"
+   ],
+   "technique": "BVA",
+   "doc": "Student loan from 01.12 11:00: laptop to 04.12 11:00 / 11:01, room to 15:00 / 15:01 => ok / BR-05, ok / BR-04",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it63_extension_keeps_the_length_limits",
+   "case": "LAP-01-2026-12-04 11:01-BR-05",
+   "requirements": [
+    "FR-45",
+    "BR-04",
+    "BR-05"
+   ],
+   "technique": "BVA",
+   "doc": "Student loan from 01.12 11:00: laptop to 04.12 11:00 / 11:01, room to 15:00 / 15:01 => ok / BR-05, ok / BR-04",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it63_extension_keeps_the_length_limits",
+   "case": "R-204-2026-12-01 15:00-None",
+   "requirements": [
+    "FR-45",
+    "BR-04",
+    "BR-05"
+   ],
+   "technique": "BVA",
+   "doc": "Student loan from 01.12 11:00: laptop to 04.12 11:00 / 11:01, room to 15:00 / 15:01 => ok / BR-05, ok / BR-04",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it63_extension_keeps_the_length_limits",
+   "case": "R-204-2026-12-01 15:01-BR-04",
+   "requirements": [
+    "FR-45",
+    "BR-04",
+    "BR-05"
+   ],
+   "technique": "BVA",
+   "doc": "Student loan from 01.12 11:00: laptop to 04.12 11:00 / 11:01, room to 15:00 / 15:01 => ok / BR-05, ok / BR-04",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it64_late_and_overdue_follow_the_new_end",
+   "case": "",
+   "requirements": [
+    "FR-45",
+    "FR-27",
+    "FR-28"
+   ],
+   "technique": "UC",
+   "doc": "loan 11-12 extended to 14:00: status at 12:30, return at 13:30 => still CHECKED_OUT, returned not late",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it65_database_file_from_version_1_1_is_upgraded_at_start",
+   "case": "",
+   "requirements": [
+    "FR-45"
+   ],
+   "technique": "EP",
+   "doc": "file with the v1.1 schema (no extended_at, no note) + 1 reservation => columns added, reservation kept",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it66_invalid_user_data_is_refused_with_every_problem",
+   "case": "S 9-Name-STUDENT-1234-rules0",
+   "requirements": [
+    "FR-04",
+    "FR-01"
+   ],
+   "technique": "EP",
+   "doc": "ID with a space / empty name / role ADMIN / everything wrong => FR-04 (and FR-01) for each problem, no user",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it66_invalid_user_data_is_refused_with_every_problem",
+   "case": "S9-  -STUDENT-1234-rules1",
+   "requirements": [
+    "FR-04",
+    "FR-01"
+   ],
+   "technique": "EP",
+   "doc": "ID with a space / empty name / role ADMIN / everything wrong => FR-04 (and FR-01) for each problem, no user",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it66_invalid_user_data_is_refused_with_every_problem",
+   "case": "S9-Name-ADMIN-1234-rules2",
+   "requirements": [
+    "FR-04",
+    "FR-01"
+   ],
+   "technique": "EP",
+   "doc": "ID with a space / empty name / role ADMIN / everything wrong => FR-04 (and FR-01) for each problem, no user",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it66_invalid_user_data_is_refused_with_every_problem",
+   "case": "--ADMIN-12-rules3",
+   "requirements": [
+    "FR-04",
+    "FR-01"
+   ],
+   "technique": "EP",
+   "doc": "ID with a space / empty name / role ADMIN / everything wrong => FR-04 (and FR-01) for each problem, no user",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it67_invalid_resource_data_is_refused_with_every_problem",
+   "case": "change0-rules0",
+   "requirements": [
+    "FR-05"
+   ],
+   "technique": "EP",
+   "doc": "resource ID with a space / minimum role LAB_MANAGER / four wrong fields => one FR-05 per problem",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it67_invalid_resource_data_is_refused_with_every_problem",
+   "case": "change1-rules1",
+   "requirements": [
+    "FR-05"
+   ],
+   "technique": "EP",
+   "doc": "resource ID with a space / minimum role LAB_MANAGER / four wrong fields => one FR-05 per problem",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it67_invalid_resource_data_is_refused_with_every_problem",
+   "case": "change2-rules2",
+   "requirements": [
+    "FR-05"
+   ],
+   "technique": "EP",
+   "doc": "resource ID with a space / minimum role LAB_MANAGER / four wrong fields => one FR-05 per problem",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it68_unknown_numbers_and_missing_session_are_refused",
+   "case": "approve",
+   "requirements": [
+    "FR-23",
+    "FR-25",
+    "FR-28",
+    "FR-45",
+    "FR-06",
+    "FR-01"
+   ],
+   "technique": "EP",
+   "doc": "reservation #999 / resource NOPE in every desk command; command without a session => refused with its FR",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it68_unknown_numbers_and_missing_session_are_refused",
+   "case": "change status",
+   "requirements": [
+    "FR-23",
+    "FR-25",
+    "FR-28",
+    "FR-45",
+    "FR-06",
+    "FR-01"
+   ],
+   "technique": "EP",
+   "doc": "reservation #999 / resource NOPE in every desk command; command without a session => refused with its FR",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it68_unknown_numbers_and_missing_session_are_refused",
+   "case": "check out",
+   "requirements": [
+    "FR-23",
+    "FR-25",
+    "FR-28",
+    "FR-45",
+    "FR-06",
+    "FR-01"
+   ],
+   "technique": "EP",
+   "doc": "reservation #999 / resource NOPE in every desk command; command without a session => refused with its FR",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it68_unknown_numbers_and_missing_session_are_refused",
+   "case": "extend loan",
+   "requirements": [
+    "FR-23",
+    "FR-25",
+    "FR-28",
+    "FR-45",
+    "FR-06",
+    "FR-01"
+   ],
+   "technique": "EP",
+   "doc": "reservation #999 / resource NOPE in every desk command; command without a session => refused with its FR",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it68_unknown_numbers_and_missing_session_are_refused",
+   "case": "no session",
+   "requirements": [
+    "FR-23",
+    "FR-25",
+    "FR-28",
+    "FR-45",
+    "FR-06",
+    "FR-01"
+   ],
+   "technique": "EP",
+   "doc": "reservation #999 / resource NOPE in every desk command; command without a session => refused with its FR",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it68_unknown_numbers_and_missing_session_are_refused",
+   "case": "record return",
+   "requirements": [
+    "FR-23",
+    "FR-25",
+    "FR-28",
+    "FR-45",
+    "FR-06",
+    "FR-01"
+   ],
+   "technique": "EP",
+   "doc": "reservation #999 / resource NOPE in every desk command; command without a session => refused with its FR",
+   "outcome": "passed",
+   "message": ""
+  },
+  {
+   "file": "test_services.py",
+   "function": "test_it68_unknown_numbers_and_missing_session_are_refused",
+   "case": "reject",
+   "requirements": [
+    "FR-23",
+    "FR-25",
+    "FR-28",
+    "FR-45",
+    "FR-06",
+    "FR-01"
+   ],
+   "technique": "EP",
+   "doc": "reservation #999 / resource NOPE in every desk command; command without a session => refused with its FR",
+   "outcome": "passed",
+   "message": ""
+  }
+ ]
+}
