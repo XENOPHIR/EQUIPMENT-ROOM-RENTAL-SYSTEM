@@ -9,12 +9,15 @@ package "errs.cli" {
     - console : Console
     - session : Session
     - updater : StatusUpdater
+    - stream : TextIO
     + run() : None
-    - login_screen() : None
-    - borrower_menu() : None
-    - manager_menu() : None
+    - first_manager() : None
+    - login_screen() : bool
+    - menu(items) : None
     - run_command(command) : None
+    - new_reservation(), check_out(), ... : None
   }
+
 }
 
 package "errs.services" {
@@ -29,6 +32,8 @@ package "errs.services" {
     - users : UserRepository
     + login(user_id, pin) : Session
     + register_user(session, user_id, full_name, role, pin) : User
+    + has_users() : bool
+    + bootstrap_manager(user_id, full_name, pin) : User
     - verify_pin(user, pin) : bool
   }
   class CatalogService {
@@ -56,8 +61,10 @@ package "errs.services" {
     - resources : ResourceRepository
     - damages : DamageReportRepository
     - catalog : CatalogService
+    - users : UserRepository
     + check_out(session, reservation_id) : None
     + record_return(session, reservation_id, condition, description) : Reservation
+    + extend_loan(session, reservation_id, new_end) : Reservation
   }
   class StatusUpdater {
     - reservations : ReservationRepository
@@ -78,6 +85,10 @@ package "errs.services" {
   class Refused <<exception>> {
     + violations : list[Violation]
   }
+  class Services <<wiring>> {
+    + clock : Clock
+    + {static} create(db, clock) : Services
+  }
 }
 
 ConsoleApp --> AuthService
@@ -85,6 +96,7 @@ ConsoleApp --> CatalogService
 ConsoleApp --> ReservationService
 ConsoleApp --> DeskService
 ConsoleApp --> AuditService
+ConsoleApp --> "1" Services : gets all services\nfrom one factory
 ConsoleApp --> StatusUpdater : apply() before\nevery command
 ConsoleApp -[hidden]down- BaseService
 Refused -[hidden]right- Slot
@@ -102,7 +114,7 @@ ReservationService ..> Refused : raises
 DeskService ..> Refused : raises
 
 note right of BaseService
-  <<Template for every command>>
+  Every command:
   require() checks the role (FR-03),
   db.transaction() wraps the command (NFR-08),
   record() writes the audit entry (FR-32).

@@ -107,22 +107,23 @@ class ReservationRepository(Repository):
     def add(self, r: Reservation) -> int:
         cur = self._db.conn.execute(
             "INSERT INTO reservations (user_id, resource_id, start_at, end_at, status, created_at,"
-            " decided_by, decided_at, status_reason, checked_out_at, returned_at, return_condition)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " decided_by, decided_at, status_reason, checked_out_at, returned_at, return_condition, extended_at)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (r.user_id, r.resource_id, to_db(r.start), to_db(r.end), r.status, to_db(r.created_at),
              r.decided_by, to_db(r.decided_at), r.status_reason, to_db(r.checked_out_at),
-             to_db(r.returned_at), r.return_condition),
+             to_db(r.returned_at), r.return_condition, to_db(r.extended_at)),
         )
         r.reservation_id = cur.lastrowid
         return cur.lastrowid
 
     def update(self, r: Reservation) -> None:
-        # ONLY THE FIELDS THAT CHANGE DURING THE LIFECYCLE; USER, RESOURCE AND INTERVAL ARE FIXED
+        # FIELDS THAT CHANGE DURING THE LIFECYCLE; USER, RESOURCE AND START ARE FIXED, THE END ONLY BY FR-45
         self._db.conn.execute(
             "UPDATE reservations SET status = ?, decided_by = ?, decided_at = ?, status_reason = ?,"
-            " checked_out_at = ?, returned_at = ?, return_condition = ? WHERE reservation_id = ?",
+            " checked_out_at = ?, returned_at = ?, return_condition = ?, end_at = ?, extended_at = ?"
+            " WHERE reservation_id = ?",
             (r.status, r.decided_by, to_db(r.decided_at), r.status_reason, to_db(r.checked_out_at),
-             to_db(r.returned_at), r.return_condition, r.reservation_id),
+             to_db(r.returned_at), r.return_condition, to_db(r.end), to_db(r.extended_at), r.reservation_id),
         )
 
     def blocking(self, resource_id: str, start: datetime, end: datetime) -> list[Reservation]:
@@ -220,10 +221,10 @@ class AuditRepository(Repository):
 
     def add(self, entry: AuditEntry) -> int:
         cur = self._db.conn.execute(
-            "INSERT INTO audit_log (at, actor_id, reservation_id, resource_id, old_status, new_status)"
-            " VALUES (?, ?, ?, ?, ?, ?)",
+            "INSERT INTO audit_log (at, actor_id, reservation_id, resource_id, old_status, new_status, note)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?)",
             (to_db(entry.at), entry.actor_id, entry.reservation_id, entry.resource_id,
-             entry.old_status, entry.new_status),
+             entry.old_status, entry.new_status, entry.note),
         )
         entry.entry_id = cur.lastrowid
         return cur.lastrowid
@@ -237,7 +238,7 @@ class AuditRepository(Repository):
     def _history(self, column: str, value) -> list[AuditEntry]:
         rows = self._all(f"SELECT * FROM audit_log WHERE {column} = ? ORDER BY at, entry_id", (value,))
         return [AuditEntry(from_db(r["at"]), r["new_status"], r["actor_id"], r["reservation_id"],
-                           r["resource_id"], r["old_status"], r["entry_id"]) for r in rows]
+                           r["resource_id"], r["old_status"], r["entry_id"], r["note"]) for r in rows]
 
 
 # ROW -> OBJECT
@@ -270,4 +271,5 @@ def _reservation(row: sqlite3.Row) -> Reservation:
         checked_out_at=from_db(row["checked_out_at"]),
         returned_at=from_db(row["returned_at"]),
         return_condition=Condition(condition) if condition else None,
+        extended_at=from_db(row["extended_at"]),
     )

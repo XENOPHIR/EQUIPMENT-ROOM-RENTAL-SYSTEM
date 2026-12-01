@@ -64,6 +64,7 @@ FAILED_LOGIN_LIMIT = 3                     # BR-09
 LOGIN_LOCK = timedelta(minutes=5)          # BR-09
 EARLY_CHECKOUT = timedelta(minutes=15)     # BR-10
 MIN_REJECT_REASON = 5                      # FR-23
+MAX_EXTENSIONS = 1                         # BR-11 (CR-01)
 
 
 class IllegalTransition(ValueError):
@@ -151,6 +152,7 @@ class Reservation:
     checked_out_at: datetime | None = None
     returned_at: datetime | None = None
     return_condition: Condition | None = None
+    extended_at: datetime | None = None    # FR-45 (CR-01): WHEN THE LOAN WAS EXTENDED, NONE = NEVER
 
     def overlaps(self, start: datetime, end: datetime) -> bool:
         # [START, END): TOUCHING INTERVALS DO NOT OVERLAP (SPEC 4.1)
@@ -185,6 +187,7 @@ class AuditEntry:
     resource_id: str | None = None
     old_status: str | None = None
     entry_id: int | None = None
+    note: str | None = None                 # FR-32 V1.2: OLD AND NEW END OF AN EXTENSION
 
     @property
     def actor(self) -> str:

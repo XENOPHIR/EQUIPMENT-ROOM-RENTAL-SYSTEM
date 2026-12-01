@@ -164,7 +164,9 @@ class ConsoleApp:
                 ("Pending requests", self.pending), ("Check out", self.check_out),
                 ("Record a return", self.record_return), ("Add a resource", self.add_resource),
                 ("Change resource status", self.change_status), ("Register a user", self.register_user),
-                ("Audit history", self.audit)]
+                ("Audit history", self.audit),
+                # NEW ITEMS ONLY AT THE END: THE NUMBERS ARE PART OF THE INTERFACE (DEFECT FOUND WITH CR-01)
+                ("Extend a loan", self.extend_loan)]
 
     # ------------------------------------------------------------------ COMMANDS FOR EVERYONE
 
@@ -248,6 +250,14 @@ class ConsoleApp:
         late = " [bold red]LATE[/]" if r.is_late() else ""
         self.console.print(f"#{r.reservation_id} {show(r.status)} ({condition}){late}.")
 
+    def extend_loan(self) -> None:
+        # UC-11 / FR-45 (CR-01)
+        reservation_id = self.ask_id("Reservation ID of the loan")
+        today = self.clock.now().date()
+        new_end = parse_end(self.ask("New end (HH:MM today, or DD.MM HH:MM)"), today, today)
+        r = self.s.desk.extend_loan(self.session, reservation_id, new_end)
+        self.console.print(f"#{r.reservation_id} now due back {r.end:%d.%m %H:%M}.")
+
     def add_resource(self) -> None:
         resource = Resource(
             resource_id=self.ask("Resource ID").upper(),
@@ -280,10 +290,11 @@ class ConsoleApp:
         else:
             entries = self.s.audit.history(self.session, resource_id=target)
         table = Table(title=f"History of {target}")
-        for col in ("Time", "Actor", "Old", "New"):
+        for col in ("Time", "Actor", "Old", "New", "Note"):
             table.add_column(col)
         for e in entries:
-            table.add_row(f"{e.at:%d.%m.%Y %H:%M}", e.actor, show(e.old_status or "-"), show(e.new_status))
+            table.add_row(f"{e.at:%d.%m.%Y %H:%M}", e.actor, show(e.old_status or "-"), show(e.new_status),
+                          e.note or "")
         self.console.print(table)
 
     # ------------------------------------------------------------------ HELPERS

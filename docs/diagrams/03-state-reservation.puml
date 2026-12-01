@@ -26,6 +26,7 @@ APPROVED --> NO_SHOW : when(now > start + 30 min)\n{FR-26}
 APPROVED --> CANCELLED : cancel [owner, now < start] {FR-19}\nor resource unavailable {FR-30}
 
 CHECKED_OUT --> OVERDUE : when(now > end)\n{FR-27}
+CHECKED_OUT --> CHECKED_OUT : extend(new end)\n[not extended before, length <= BR-04/05,\nadded interval free] / end = new end\n{FR-45, BR-11}
 CHECKED_OUT --> RETURNED : return(condition)\n{FR-28, FR-29}
 OVERDUE --> RETURNED : return(condition) / late\n{FR-28, FR-29, FR-21}
 

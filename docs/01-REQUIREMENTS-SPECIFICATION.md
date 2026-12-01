@@ -9,6 +9,7 @@
 | 0.4 | 29.11.2026 | Murad Babayev | Non-functional requirements |
 | 1.0 | 29.11.2026 | Murad Babayev | Assumptions, constraints, open issues; first complete version |
 | 1.1 | 30.11.2026 | Murad Babayev | FR-25 + AC-25.3: check-out also needs the item back from the previous loan; OI-05 (gap found while modelling the check-out transition) |
+| 1.2 | 01.12.2026 | Murad Babayev | Change request CR-01 "extend a loan": FR-45, BR-11, FR-32 extended, AC-45.1 – AC-45.4 |
 
 ---
 
@@ -118,6 +119,7 @@ All numeric limits are kept in one place. The functional requirements refer to t
 | BR-08 | Booking block after a late return | 7 days | — |
 | BR-09 | Failed logins before a temporary lock / lock length | 3 / 5 min | 3 / 5 min |
 | BR-10 | Earliest check-out before the reservation start | 15 min | 15 min |
+| BR-11 | Maximum number of extensions of one loan (CR-01) | 1 | 1 |
 
 Interval rule: a reservation covers `[start, end)`. Two reservations overlap when
 `new.start < old.end` and `new.end > old.start`; reservations that only touch (one ends exactly when
@@ -188,12 +190,13 @@ the other starts) do not overlap.
 | FR-29 | When the condition is DAMAGED, the system shall require a damage description, store a damage report and set the resource status to MAINTENANCE. | M | T, CQ, P4 |
 | FR-30 | When a resource becomes MAINTENANCE or RETIRED, the system shall cancel all its PENDING and APPROVED reservations that have not started, with the reason "resource unavailable". | M | CQ, P4 |
 | FR-31 | The system shall apply the time-based changes FR-24, FR-26 and FR-27 before it executes any command or shows any data. | M | A-01 |
+| FR-45 | The Lab Manager shall be able to extend a CHECKED_OUT reservation once (BR-11) to a later end time, if the new length respects BR-04 / BR-05 for the borrower's role and the added interval does not overlap another PENDING, APPROVED, CHECKED_OUT or OVERDUE reservation of the same resource. | S | CR-01 |
 
 ### 4.8 Audit
 
 | ID | Requirement | Pr. | Source |
 |---|---|:---:|---|
-| FR-32 | The system shall record every status change of a reservation or a resource with time, acting user (or SYSTEM), old status and new status. | M | ST, P2 |
+| FR-32 | The system shall record every status change of a reservation or a resource with time, acting user (or SYSTEM), old status and new status, and every extension of a loan with the old and the new end time. | M | ST, P2, CR-01 |
 | FR-33 | The Lab Manager shall be able to view the audit history of one reservation or one resource. | S | ST |
 
 ### 4.9 Extensions (specified, not implemented)
@@ -212,7 +215,7 @@ the other starts) do not overlap.
 | FR-43 | Monetary fines and payments. | W | — |
 | FR-44 | Long-term custody of an item without an end date. | W | CQ |
 
-Summary: 29 Must, 4 Should, 6 Could, 5 Won't.
+Summary: 29 Must, 5 Should, 6 Could, 5 Won't (FR-45 added by CR-01 after FR-44, so the numbers stay unique).
 
 ---
 
@@ -300,6 +303,11 @@ is given; "now" is the time when the command runs. Interval limits are inclusive
   - AC-29.1 Condition DAMAGED without a description is refused.
   - AC-29.2 DAMAGED with "screen cracked" stores a damage report and sets the resource to MAINTENANCE.
 - **FR-30** — AC-30.1 Resource set to MAINTENANCE at 09:00: its APPROVED reservation at 10:00 and PENDING reservation at 14:00 become CANCELLED with "resource unavailable"; its CHECKED_OUT reservation stays CHECKED_OUT.
+- **FR-45** (CR-01)
+  - AC-45.1 Student loan of LAP-01 01.12 11:00–12:00 is CHECKED_OUT: extend to 14:00 → end 14:00, still CHECKED_OUT; the audit entry shows "end 01.12 12:00 → 01.12 14:00".
+  - AC-45.2 A second extension of the same loan is refused (BR-11); extending an APPROVED or an OVERDUE reservation is refused (FR-45).
+  - AC-45.3 Another reservation of LAP-01 starts at 13:00: extending the loan to 13:30 is refused (FR-10); to 13:00 it is accepted (touching).
+  - AC-45.4 Student equipment loan from 01.12 11:00: new end 04.12 11:00 (72 h) is accepted, 04.12 11:01 is refused (BR-05); a room loan from 11:00 to 15:01 is refused (BR-04).
 - **FR-31** — AC-31.1 A PENDING reservation whose start passed while the program was closed is shown as EXPIRED in the first command after start-up, without any manual action.
 
 ### 5.6 Audit

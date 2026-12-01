@@ -19,6 +19,7 @@ package "errs.domain" {
     + checked_out_at : datetime
     + returned_at : datetime
     + return_condition : Condition
+    + extended_at : datetime
     + overlaps(start, end) : bool
     + is_active() : bool
     + is_late() : bool
@@ -64,6 +65,7 @@ package "errs.domain" {
     + resource_id : str
     + old_status : str
     + new_status : str
+    + note : str
   }
   abstract class RolePolicy <<Strategy>> {
     + horizon : timedelta
@@ -142,10 +144,12 @@ package "errs.repositories" {
     - conn : Connection
     + transaction() : ContextManager
     + init_schema() : None
+    - migrate() : None
   }
   class UserRepository {
     + get(user_id) : User
     + add(user) : None
+    + count() : int
     + save_login_state(user) : None
   }
   class ResourceRepository {
@@ -207,15 +211,16 @@ note left of RolePolicy
   are constants in errs.domain: LEAD_TIME BR-01,
   MIN_LENGTH BR-03, MAX_ROOM_LENGTH BR-04,
   CHECKOUT_GRACE BR-07, LOGIN_LOCK BR-09,
-  EARLY_CHECKOUT BR-10.
+  EARLY_CHECKOUT BR-10, MAX_EXTENSIONS BR-11.
 end note
 
 note bottom of BookingRules
-  8 rule objects, each with its ID:
+  8 rule objects (implements -> shown ID):
   ResourceAvailable FR-16, MinimumRole FR-15,
-  LateReturnBlock FR-21, LeadTime FR-11,
-  Horizon FR-12, Length FR-13,
-  ActiveLimit FR-14, NoOverlap FR-10.
+  LateReturnBlock FR-21 -> BR-08,
+  LeadTime FR-11 -> BR-01, Horizon FR-12 -> BR-02,
+  Length FR-13 -> BR-03/04/05,
+  ActiveLimit FR-14 -> BR-06, NoOverlap FR-10.
   All rules run, so a refusal lists
   every violated rule (FR-18).
 end note

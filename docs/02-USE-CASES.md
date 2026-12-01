@@ -6,13 +6,14 @@
 | 0.1 | 29.11.2026 | Murad Babayev | Use case list and full descriptions |
 | 0.2 | 30.11.2026 | Murad Babayev | Use case diagram; log in shown as a precondition instead of «include» |
 | 0.3 | 30.11.2026 | Murad Babayev | UC-06: alternative flow 2e "item still on loan" (FR-25 v1.1) |
+| 0.4 | 01.12.2026 | Murad Babayev | UC-11 "Extend a loan" (change request CR-01) |
 
 Requirement IDs (FR, BR) refer to [`01-REQUIREMENTS-SPECIFICATION.md`](01-REQUIREMENTS-SPECIFICATION.md).
 Source of the diagram: [`diagrams/01-use-case.puml`](diagrams/01-use-case.puml).
 
 ![Use case diagram](diagrams/01-use-case.png)
 
-The diagram shows the ten use cases and who starts them. Student and Staff are generalised into the
+The diagram shows the eleven use cases and who starts them. Student and Staff are generalised into the
 abstract actor Borrower because they have the same use cases and differ only in their limits; this is
 why the design uses one role policy (Strategy) instead of separate code for each role.
 
@@ -42,10 +43,11 @@ why the design uses one role policy (Strategy) instead of separate code for each
 | UC-08 | Manage resources and users | Lab Manager | FR-04 – FR-06, FR-30 | brief |
 | UC-09 | Apply time-based status changes | Time | FR-24, FR-26, FR-27, FR-31 | **full** |
 | UC-10 | View audit history | Lab Manager | FR-32, FR-33 | brief |
+| UC-11 | Extend a loan (CR-01) | Lab Manager | FR-45, BR-11, FR-32 | brief |
 
 Logging in (UC-01) is a precondition of every other use case started by a person, so it is written in
 their preconditions and not drawn as «include» (this keeps the diagram readable). UC-09 runs before
-every command (FR-31), so it is included («include») by UC-02 – UC-08 and UC-10.
+every command (FR-31), so it is included («include») by UC-02 – UC-08, UC-10 and UC-11.
 
 ---
 
@@ -258,3 +260,10 @@ user ID, invalid PIN format, change from RETIRED → refused.
 
 **UC-10 View audit history.** The Lab Manager enters a reservation ID or resource ID and sees all its status
 changes in time order with actor, old and new status (FR-33).
+
+**UC-11 Extend a loan (CR-01).** The borrower is at the desk with a CHECKED_OUT item. The Lab Manager enters
+the reservation number and the new end. The system checks that the loan was not extended before (BR-11),
+that the new end is later, that the whole length stays within BR-04 / BR-05 for the borrower's role and that
+the added interval is free (FR-10); then it changes the end and records an audit entry with the old and the
+new end (FR-45, FR-32). Alternatives: OVERDUE or APPROVED reservation, second extension, too long, next
+reservation in the way → refused with the rule ID; nothing changes.

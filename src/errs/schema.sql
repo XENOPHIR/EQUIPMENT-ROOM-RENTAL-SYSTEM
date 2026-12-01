@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS reservations (
     checked_out_at   TEXT,
     returned_at      TEXT,
     return_condition TEXT CHECK (return_condition IN ('OK', 'DAMAGED')),
+    extended_at      TEXT,                                       -- FR-45 (CR-01)
     CHECK (end_at > start_at)
 );
 
@@ -60,6 +61,7 @@ CREATE TABLE IF NOT EXISTS audit_log (
     resource_id    TEXT REFERENCES resources (resource_id),
     old_status     TEXT,
     new_status     TEXT NOT NULL,
+    note           TEXT,                                         -- FR-32 V1.2: EXTENSION OLD -> NEW END
     CHECK ((reservation_id IS NULL) <> (resource_id IS NULL))  -- ABOUT EXACTLY ONE THING
 );
 

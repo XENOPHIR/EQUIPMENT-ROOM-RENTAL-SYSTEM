@@ -533,6 +533,7 @@ MANAGER_COMMANDS = {
     "check out": lambda app, s: app.s.desk.check_out(s, 1),
     "record return": lambda app, s: app.s.desk.record_return(s, 1, Condition.OK),
     "audit history": lambda app, s: app.s.audit.history(s, reservation_id=1),
+    "extend loan": lambda app, s: app.s.desk.extend_loan(s, 1, at("2026-12-01 14:00")),
 }
 BORROWER_COMMANDS = {
     "request": lambda app, s: book(app, s, "LAP-01", "2026-12-02 10:00", "2026-12-02 11:00"),
@@ -545,7 +546,7 @@ BORROWER_COMMANDS = {
 @pytest.mark.parametrize("who", ["student", "staff"])
 @verifies("FR-03", "NFR-06", by="EP")
 def test_it56_every_lab_manager_function_is_refused_for_borrowers(app, who, command):
-    """each of 9 Lab Manager commands run by Student and Staff => "not allowed for role X", nothing changed (AC-03.1)"""
+    """each of 10 Lab Manager commands run by Student and Staff => "not allowed for role X", no change (AC-03.1)"""
     before = dump(app)
     with pytest.raises(Refused, match=f"not allowed for role {getattr(app, who).role}"):
         MANAGER_COMMANDS[command](app, getattr(app, who))
@@ -594,3 +595,112 @@ def test_it59_request_takes_at_most_200_ms_with_10000_reservations(app):
     began = time.perf_counter()
     book(app, app.student, "R-204", "2026-12-02 10:00", "2026-12-02 12:00")
     assert time.perf_counter() - began <= 0.200
+
+
+# --------------------------------------------------------------------------- UC-11 EXTEND A LOAN (CR-01)
+
+
+def loan(app, who="student", resource="LAP-01", start="2026-12-01 11:00", end="2026-12-01 12:00"):
+    """A CHECKED_OUT RESERVATION, CHECKED OUT AT ITS START. THE CLOCK STAYS AT THE START."""
+    r = book(app, getattr(app, who), resource, start, end)
+    if r.status is S.PENDING:
+        app.s.reservations.approve(app.manager, r.reservation_id)
+    app.clock.set(at(start))
+    return app.s.desk.check_out(app.manager, r.reservation_id)
+
+
+@verifies("FR-45", "FR-32", by="UC")
+def test_it60_extend_a_loan(app):
+    """S1 has LAP-01 11:00-12:00 CHECKED_OUT, extend to 14:00 => end 14:00, CHECKED_OUT, note in audit (AC-45.1)"""
+    r = loan(app)
+    longer = app.s.desk.extend_loan(app.manager, r.reservation_id, at("2026-12-01 14:00"))
+    assert (longer.status, longer.end, longer.extended_at) == (S.CHECKED_OUT, at("2026-12-01 14:00"),
+                                                               at("2026-12-01 11:00"))
+    assert app.repos.reservations.get(r.reservation_id).end == at("2026-12-01 14:00")
+    last = app.repos.audit.for_reservation(r.reservation_id)[-1]
+    assert (last.actor, last.old_status, last.new_status, last.note) == (
+        "M1", "CHECKED_OUT", "CHECKED_OUT", "end 01.12 12:00 -> 01.12 14:00")
+
+
+@verifies("FR-45", "BR-11", by="ST")
+def test_it61_only_a_checked_out_loan_and_only_once(app):
+    """2nd extension => BR-11; APPROVED (not handed out) and OVERDUE loans => FR-45; earlier end => FR-45 (AC-45.2)"""
+    r = loan(app)
+    assert refused(app.s.desk.extend_loan, app.manager, r.reservation_id, at("2026-12-01 11:30")) == ["FR-45"]
+    app.s.desk.extend_loan(app.manager, r.reservation_id, at("2026-12-01 13:00"))
+    assert refused(app.s.desk.extend_loan, app.manager, r.reservation_id, at("2026-12-01 14:00")) == ["BR-11"]
+    waiting = book(app, app.staff, "R-204", "2026-12-02 10:00", "2026-12-02 11:00")
+    assert refused(app.s.desk.extend_loan, app.manager, waiting.reservation_id, at("2026-12-02 12:00")) == ["FR-45"]
+    late = loan(app, "staff", "CAM-01", "2026-12-01 12:00", "2026-12-01 13:00")
+    app.clock.set(at("2026-12-01 13:05"))
+    app.s.updater.apply()
+    assert refused(app.s.desk.extend_loan, app.manager, late.reservation_id, at("2026-12-01 15:00")) == ["FR-45"]
+
+
+@pytest.mark.parametrize(("new_end", "rule"), [("2026-12-01 13:30", "FR-10"), ("2026-12-01 13:00", None)])
+@verifies("FR-45", "FR-10", by="BVA")
+def test_it62_extension_must_not_reach_the_next_booking(app, new_end, rule):
+    """next reservation of LAP-01 from 13:00; extend 11-12 loan to 13:30 / 13:00 => FR-10 / ok (AC-45.3)"""
+    book(app, app.staff, "LAP-01", "2026-12-01 13:00", "2026-12-01 14:00")
+    r = loan(app)
+    if rule:
+        assert refused(app.s.desk.extend_loan, app.manager, r.reservation_id, at(new_end)) == [rule]
+    else:
+        assert app.s.desk.extend_loan(app.manager, r.reservation_id, at(new_end)).end == at(new_end)
+
+
+@pytest.mark.parametrize(("resource", "new_end", "rule"), [
+    ("LAP-01", "2026-12-04 11:00", None), ("LAP-01", "2026-12-04 11:01", "BR-05"),
+    ("R-204", "2026-12-01 15:00", None), ("R-204", "2026-12-01 15:01", "BR-04"),
+])
+@verifies("FR-45", "BR-04", "BR-05", by="BVA")
+def test_it63_extension_keeps_the_length_limits(app, resource, new_end, rule):
+    """Student loan from 01.12 11:00: laptop to 04.12 11:00 / 11:01, room to 15:00 / 15:01 => ok / BR-05, ok / BR-04"""
+    r = loan(app, resource=resource)
+    if rule:
+        assert refused(app.s.desk.extend_loan, app.manager, r.reservation_id, at(new_end)) == [rule]
+    else:
+        assert app.s.desk.extend_loan(app.manager, r.reservation_id, at(new_end)).end == at(new_end)
+
+
+@verifies("FR-45", "FR-27", "FR-28", by="UC")
+def test_it64_late_and_overdue_follow_the_new_end(app):
+    """loan 11-12 extended to 14:00: status at 12:30, return at 13:30 => still CHECKED_OUT, returned not late"""
+    r = loan(app)
+    app.s.desk.extend_loan(app.manager, r.reservation_id, at("2026-12-01 14:00"))
+    app.clock.set(at("2026-12-01 12:30"))
+    app.s.updater.apply()
+    assert app.repos.reservations.get(r.reservation_id).status is S.CHECKED_OUT
+    app.clock.set(at("2026-12-01 13:30"))
+    assert app.s.desk.record_return(app.manager, r.reservation_id, Condition.OK).is_late() is False
+
+
+@verifies("FR-45", by="EP")
+def test_it65_database_file_from_version_1_1_is_upgraded_at_start(tmp_path):
+    """file with the v1.1 schema (no extended_at, no note) + 1 reservation => columns added, reservation kept"""
+    import sqlite3
+    from importlib import resources
+
+    from errs.db import Database
+
+    old_schema = "\n".join(line for line in resources.files("errs").joinpath("schema.sql").read_text().splitlines()
+                           if "extended_at" not in line and "note           TEXT" not in line)
+    path = tmp_path / "v11.db"
+    with sqlite3.connect(path) as old:
+        old.executescript(old_schema)
+        old.execute("INSERT INTO users VALUES ('S1', 'Old User', 'STUDENT', '00', '00', 0, NULL)")
+        old.execute("INSERT INTO resources VALUES ('LAP-01', 'Laptop', 'EQUIPMENT', 'Laptop', 'Lab', 0, 'STUDENT',"
+                    " 'AVAILABLE')")
+        old.execute("INSERT INTO reservations (user_id, resource_id, start_at, end_at, status, created_at)"
+                    " VALUES ('S1', 'LAP-01', '2026-11-20 10:00', '2026-11-20 12:00', 'RETURNED', '2026-11-19 09:00')")
+    old.close()
+    db = Database(path)
+    db.init_schema()
+    columns = {row["name"] for row in db.conn.execute("PRAGMA table_info(reservations)")}
+    assert "extended_at" in columns
+    assert "note" in {row["name"] for row in db.conn.execute("PRAGMA table_info(audit_log)")}
+    from errs.repositories import ReservationRepository
+
+    kept = ReservationRepository(db).get(1)
+    assert kept.user_id == "S1" and kept.extended_at is None
+    db.close()

@@ -5,6 +5,7 @@
 |---|---|---|---|
 | 1.0 | 30.11.2026 | Murad Babayev | Use case, domain, state machine, ERDs, architecture, design classes, 10 sequence diagrams |
 | 1.1 | 30.11.2026 | Murad Babayev | Changes found while coding the data layer: IllegalTransition, append-only triggers, damage report lookup |
+| 1.2 | 01.12.2026 | Murad Babayev | Change request CR-01 (UC-11, T13, new columns, `extend_loan()`, sequence UC-11) + changes found while coding the services and the console (Section 8.4) |
 
 All diagrams are drawn with PlantUML. The sources (`.puml`) and the exported images (`.png`) are in
 [`diagrams/`](diagrams/); the common look is in `diagrams/_style.iuml`. Requirement IDs refer to the
@@ -19,7 +20,7 @@ requirements specification v1.1, use case IDs to [`02-USE-CASES.md`](02-USE-CASE
 
 ![Use case diagram](diagrams/01-use-case.png)
 
-The diagram shows the ten use cases and the actors who start them. Student and Staff are generalised into
+The diagram shows the eleven use cases (UC-11 came with change request CR-01) and the actors who start them. Student and Staff are generalised into
 Borrower because they share the same use cases and differ only in their limits, which is why the design has
 one role policy (Strategy, Section 6) instead of separate code for each role. Six use cases have full
 descriptions in [`02-USE-CASES.md`](02-USE-CASES.md).
@@ -56,8 +57,11 @@ status change must pass, so an illegal change such as RETURNED → APPROVED cann
 | T10 | CHECKED_OUT | OVERDUE | now > end | FR-27 |
 | T11 | CHECKED_OUT | RETURNED | return with condition OK or DAMAGED | FR-28, FR-29 |
 | T12 | OVERDUE | RETURNED | return with condition; the return is late | FR-28, FR-29, FR-21 |
+| T13 | CHECKED_OUT | CHECKED_OUT | extend(new end): not extended before, whole length within BR-04 / BR-05, added interval free; the end changes, the status does not (CR-01) | FR-45, BR-11 |
 
 Every other pair of statuses is illegal. REJECTED, CANCELLED, EXPIRED, NO_SHOW and RETURNED are terminal.
+T13 is a self-transition: it changes the end time but not the status, so the status table of
+`ReservationLifecycle` stays the same and `DeskService.extend_loan()` checks its guards.
 The same table is the basis of the state transition tests.
 
 ## 4. ENTITY-RELATIONSHIP DIAGRAMS
@@ -76,7 +80,9 @@ exactly one reservation, so damage is always linked to the borrower who had the 
 
 The logical ERD shows the SQLite tables with primary and foreign keys, types, NOT NULL and CHECK constraints.
 It supports the decision to let the database itself refuse impossible values (an unknown status, an end
-before the start), so a bug in the code cannot store them.
+before the start), so a bug in the code cannot store them. Version 1.2 (CR-01) adds `reservations.extended_at`
+and `audit_log.note`; both depend only on their own key, so the tables stay in 3NF. Database files created by
+older versions get the two columns when the program starts (`Database.init_schema()` → migration, test IT-65).
 
 ### 4.3 Normalization (3NF)
 
@@ -150,6 +156,14 @@ rules (FR-18) and every rule can be tested on its own.
   it into `Refused`. This keeps the dependency direction of Section 5 (the domain never imports a service).
 - **Append-only audit in the database too.** Two triggers abort every UPDATE and DELETE on `audit_log`, so
   NFR-11 holds even for SQL typed by hand, not only for the application code.
+- **One factory for the wiring (v1.2).** `Services.create(db, clock)` builds all repositories and services
+  once; the console and the tests use the same wiring, so a test runs exactly the objects the user runs.
+- **First start (v1.2).** Users are registered only by the Lab Manager (A-08), so the very first account
+  cannot be registered that way. `AuthService.bootstrap_manager()` creates it, and only on an empty database.
+- **Rule ID on screen (v1.2).** Each rule object has `requirement` (the FR it implements) and `rule_id` (what
+  the user sees: the BR when there is one), because FR-18 and AC-18.1 show "BR-01" and "BR-04".
+- **Stable menu numbers (v1.2).** New menu items are added only at the end; the numbers are part of the
+  interface that the Lab Manager types every day (defect found with CR-01, see the defect log).
 
 ## 7. SEQUENCE DIAGRAMS
 
@@ -220,6 +234,13 @@ rolls back the whole run (NFR-08), so statuses are never half updated.
 Shows the role check inside the service and the two kinds of history. Permissions are checked in the service
 even though the console hides the menu entry from other roles (NFR-06).
 
+### UC-11 Extend a loan (change request CR-01)
+![UC-11](diagrams/08-seq-uc11-extend.png)
+
+Shows the three preconditions (CHECKED_OUT, not extended before, later end) and the two rules checked
+together (length, free interval). It supports reusing the role policy and the overlap query of UC-03, so the
+extension cannot break a limit that a new request would have to respect.
+
 ## 8. CONSISTENCY CHECKS
 
 ### 8.1 Every use case appears in a sequence diagram
@@ -236,6 +257,7 @@ even though the console hides the menu entry from other roles (NFR-06).
 | UC-08 Manage resources and users | `08-seq-uc08-manage` | AuthService, CatalogService |
 | UC-09 Apply time-based status changes | `08-seq-uc09-time` | StatusUpdater |
 | UC-10 View audit history | `08-seq-uc10-audit` | AuditService |
+| UC-11 Extend a loan (CR-01) | `08-seq-uc11-extend` | DeskService |
 
 ### 8.2 Every ERD entity is a domain concept
 
@@ -251,11 +273,12 @@ The enumerations of the domain model become CHECK constraints in the logical ERD
 
 ### 8.3 Every state transition has a requirement
 
-All twelve transitions T1–T12 (Section 3) name their requirement. In the other direction, every requirement
+All thirteen transitions T1–T13 (Section 3) name their requirement. In the other direction, every requirement
 that changes a reservation status (FR-17, FR-19, FR-23 – FR-28, FR-30) appears on at least one transition;
-FR-29 (damage report, resource in MAINTENANCE) and FR-21 (booking block) are effects of T11 and T12.
+FR-29 (damage report, resource in MAINTENANCE) and FR-21 (booking block) are effects of T11 and T12, and
+FR-45 (extension) is T13.
 
-### 8.4 Problems found while modelling
+### 8.4 Problems found while modelling and coding (design vs code)
 
 | Found in | Problem | Fix |
 |---|---|---|
@@ -265,3 +288,8 @@ FR-29 (damage report, resource in MAINTENANCE) and FR-21 (booking block) are eff
 | Sequence diagram UC-07 | `record_return()` calls `change_status()` inside its own transaction | Transactions are re-entrant (Section 6.2) |
 | Coding the domain | `move_to()` was drawn as raising `Refused`, a class of the service layer: the domain would depend on the services | `IllegalTransition` in the domain, converted by `BaseService` (v1.1) |
 | Coding the repositories | NFR-11 was only a promise of the code ("no delete function") | Triggers in the schema; test IT-15 tries UPDATE and DELETE (v1.1) |
+| Coding the rules | FR-18 shows BR IDs, the design note listed FR IDs | Rule objects have `rule_id` (shown) and `requirement` (v1.2) |
+| Coding the console | The first Lab Manager account could not be created: registering needs a Lab Manager session | `AuthService.bootstrap_manager()` on an empty database only (v1.2) |
+| Coding the console | Console and tests needed the same wiring of 11 objects | `Services.create()` factory (v1.2) |
+| Coding the console | Diagram 1/2 showed `borrower_menu()` / `manager_menu()`; one generic `menu(items)` was simpler | Diagram updated (v1.2) |
+| Change request CR-01 | Inserting "Extend a loan" in the middle moved the menu numbers of four commands | New items only at the end (v1.2, defect log) |

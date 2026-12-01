@@ -150,3 +150,12 @@ def test_st12_typing_errors_do_not_stop_the_program(db_file):
     """S1: menu 3 with date "32.13.2026", then menu 9, then menu 4 => input error, unknown choice, still running"""
     out = run(db_file, "S1", "1234", "3", "LAP-01", "32.13.2026", "9", "4", "0", "q")
     assert "Input error" in out and "Unknown choice" in out and "My reservations" in out and "Bye." in out
+
+
+@verifies("FR-45", "FR-32", by="UC")
+def test_st13_lab_manager_extends_a_loan_at_the_desk(db_file):
+    """S1 books LAP-01 11-12, M1 hands it out at 11:00, extends it to 14:00 (menu 10) => due 14:00, note in history"""
+    run(db_file, "S1", "1234", "3", "LAP-01", "01.12.2026", "11:00", "12:00", "y", "0", "q")
+    out = run(db_file, "M1", "1111", "4", "1", "10", "1", "14:00", "9", "1", "0", "q", now="2026-12-01 11:00")
+    assert "#1 now due back 01.12 14:00" in out
+    assert "end 01.12 12:00 -> 01.12 14:00" in out.split("History of 1")[1]

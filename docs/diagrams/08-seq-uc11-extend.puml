@@ -1,0 +1,46 @@
+@startuml 08-seq-uc11-extend
+!include _style.iuml
+autonumber
+hide footbox
+title UC-11 Extend a loan (FR-45, BR-11, FR-10, FR-32) - change request CR-01
+
+actor "Lab Manager" as LM
+participant ":ConsoleApp" as CLI
+participant ":StatusUpdater" as UPD
+participant ":DeskService" as DS
+participant ":ReservationRepository" as RVR
+participant ":UserRepository" as UR
+participant "RolePolicy" as POL <<Strategy>>
+participant ":ResourceRepository" as RR
+participant ":AuditRepository" as AR
+
+LM -> CLI : "Extend a loan" + reservation ID, new end
+CLI -> UPD : apply()  <<include UC-09>>\n(a late loan is OVERDUE already)
+CLI -> DS : extend_loan(session, reservation_id, new_end)
+activate DS
+DS -> DS : require(session, LAB_MANAGER)
+DS -> RVR : get(reservation_id)
+RVR --> DS : r
+alt r.status is not CHECKED_OUT
+  DS --> CLI : Refused("only a CHECKED_OUT loan can be extended") {FR-45}
+else r.extended_at is set
+  DS --> CLI : Refused("a loan can be extended only 1 time") {BR-11}
+else new_end <= r.end
+  DS --> CLI : Refused("the new end must be later") {FR-45}
+else first extension
+  DS -> UR : get(r.user_id)
+  DS -> POL : for_role(user.role)
+  DS -> RR : get(r.resource_id)
+  DS -> RVR : blocking(resource_id, r.end, new_end)
+  alt longer than BR-04 / BR-05, or the added interval is booked
+    DS --> CLI : Refused(violations) {BR-04 / BR-05, FR-10}
+    CLI --> LM : every violated rule with its limit
+  else allowed
+    DS -> RVR : update(r) with end = new_end, extended_at = now
+    DS -> AR : add(entry: CHECKED_OUT -> CHECKED_OUT,\nnote "end 12:00 -> 14:00") {FR-32}
+    DS --> CLI : r
+    CLI --> LM : "#id now due back hh:mm"
+  end
+end
+deactivate DS
+@enduml
