@@ -140,7 +140,9 @@ class ReservationRepository(Repository):
         return row["n"]
 
     def by_user(self, user_id: str) -> list[Reservation]:
-        rows = self._all("SELECT * FROM reservations WHERE user_id = ? ORDER BY start_at DESC", (user_id,))
+        # AC-20.1: NEWEST FIRST
+        rows = self._all("SELECT * FROM reservations WHERE user_id = ? ORDER BY created_at DESC, reservation_id DESC",
+                         (user_id,))
         return [_reservation(r) for r in rows]
 
     def pending(self) -> list[Reservation]:

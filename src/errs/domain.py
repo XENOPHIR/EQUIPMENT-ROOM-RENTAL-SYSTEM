@@ -189,3 +189,56 @@ class AuditEntry:
     @property
     def actor(self) -> str:
         return self.actor_id or "SYSTEM"
+
+
+class RolePolicy:
+    """STRATEGY: LIMITS THAT DEPEND ON THE ROLE OF THE REQUESTER (BR-02, BR-05, BR-06, BR-08, FR-15, FR-17)."""
+
+    role: Role
+    horizon: timedelta                     # BR-02
+    max_equipment_length: timedelta        # BR-05
+    max_active: int                        # BR-06
+    late_return_block: timedelta | None    # BR-08 (NONE = NO BLOCK)
+
+    def may_book(self, resource: Resource) -> bool:
+        raise NotImplementedError
+
+    def needs_approval(self, resource: Resource) -> bool:
+        raise NotImplementedError
+
+    @staticmethod
+    def for_role(role: Role) -> RolePolicy:
+        if role is Role.STUDENT:
+            return StudentPolicy()
+        if role is Role.STAFF:
+            return StaffPolicy()
+        # A-06: THE LAB MANAGER DOES NOT RESERVE
+        raise ValueError(f"role {role} does not make reservations")
+
+
+class StudentPolicy(RolePolicy):
+    role = Role.STUDENT
+    horizon = timedelta(days=14)
+    max_equipment_length = timedelta(hours=72)
+    max_active = 2
+    late_return_block = timedelta(days=7)
+
+    def may_book(self, resource: Resource) -> bool:
+        return resource.min_role is Role.STUDENT              # FR-15
+
+    def needs_approval(self, resource: Resource) -> bool:
+        return resource.requires_approval                      # FR-17
+
+
+class StaffPolicy(RolePolicy):
+    role = Role.STAFF
+    horizon = timedelta(days=30)
+    max_equipment_length = timedelta(hours=168)
+    max_active = 5
+    late_return_block = None
+
+    def may_book(self, resource: Resource) -> bool:
+        return True
+
+    def needs_approval(self, resource: Resource) -> bool:
+        return False                                           # A-04: STAFF ARE PRIORITY USERS

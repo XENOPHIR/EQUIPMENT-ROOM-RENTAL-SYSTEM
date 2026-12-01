@@ -24,6 +24,10 @@ errs = ["schema.sql"]
 testpaths = ["tests"]
 pythonpath = ["src", "tests"]
 addopts = "-q"
+markers = [
+    "req(*ids): requirements the test verifies (used for the traceability matrix)",
+    "technique(name): test design technique - EP, BVA, DT, ST, UC, PERF, INSPECT",
+]
 
 [tool.coverage.run]
 source = ["errs"]
@@ -34,7 +38,7 @@ show_missing = true
 skip_covered = false
 
 [tool.ruff]
-line-length = 115
+line-length = 120
 target-version = "py311"
 src = ["src", "tests"]
 
