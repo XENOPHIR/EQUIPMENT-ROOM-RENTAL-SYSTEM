@@ -67,13 +67,20 @@ Section 6 after the implementation.
 
 ## 5. Updated artifacts (checklist)
 
-- [ ] Requirements specification v1.2
-- [ ] Use cases v0.4 and use case diagram
-- [ ] Design models v1.2: domain model, state machine, logical ERD, design classes, sequence UC-11
-- [ ] Code and database migration
-- [ ] Tests (new + full regression run)
-- [ ] Traceability matrix
+- [x] Requirements specification v1.2
+- [x] Use cases v0.4 and use case diagram
+- [x] Design models v1.2: domain model, state machine, logical ERD, design classes, sequence UC-11
+- [x] Code and database migration
+- [x] Tests (new + full regression run)
+- [x] Traceability matrix
 
 ## 6. Result
 
-Filled in after the implementation (see the commit history of branch `cr-01-extend-loan`).
+| Item | Result |
+|---|---|
+| Commits | 5 on branch `cr-01-extend-loan`: request + impact analysis → requirements v1.2 + UC-11 → models v1.2 → code + tests → this result |
+| Code | 6 source files, +90 / −19 lines (`domain`, `schema.sql`, `db`, `repositories`, `services`, `cli`) |
+| Tests | 7 new test functions (IT-60 – IT-65, ST-13) with 12 cases, plus "extend loan" in the role test IT-56 |
+| Regression | the full run found one regression: the new menu item had moved the numbers of four Lab Manager commands (ST-05 and ST-09 failed) → new items only at the end, defect log |
+| Estimate vs actual | estimated 3 h; done the same day. Updating seven documents and diagrams took longer than the code itself |
+| Lesson | the impact analysis listed "cli: menu item" as small; it missed that menu numbers are an interface that users and the system tests rely on |
