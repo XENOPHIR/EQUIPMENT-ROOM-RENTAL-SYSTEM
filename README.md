@@ -35,19 +35,49 @@ tests/     automated tests
 
 ## SETUP AND RUN
 
-Python 3.11 – 3.13. No server is needed; the data is one SQLite file.
+Python 3.11 – 3.13 on Windows, Linux or macOS. No server is needed; all data is one SQLite file.
+
+### 1. Install
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"            # installs the app, pytest, coverage and ruff
+pip install -e ".[dev]"            # the app + pytest, coverage and ruff
 ```
 
-Run the tests with coverage and the linter:
+### 2. Configure
+
+The only setting is the database file. Default: `errs.db` in the current folder.
 
 ```bash
-pytest --cov
-ruff check src tests
+errs --db lab.db                   # a different file
+export ERRS_DB=lab.db              # or with a variable (Windows: set ERRS_DB=lab.db)
 ```
 
-The console app (menus, login, roles) is in progress; run instructions will follow with it.
+### 3. Run
+
+```bash
+errs --seed-demo                   # optional: demo users and resources in an EMPTY database
+errs                               # start (same as: python -m errs)
+```
+
+On the very first start with an empty database, the program asks for the Lab Manager account.
+With `--seed-demo` these accounts exist:
+
+| User ID | PIN | Role |
+|---|---|---|
+| M1 | 1111 | Lab Manager |
+| S1 | 1234 | Student |
+| S2 | 2345 | Student |
+| T1 | 2222 | Staff |
+
+Students and Staff can list resources, see a schedule, book, list and cancel their reservations.
+The Lab Manager decides pending requests, hands out and takes back items, manages resources and users
+and reads the audit history. Dates are typed as `05.12.2026`, times as `14:30`.
+
+### 4. Test
+
+```bash
+pytest --cov                       # all tests + coverage
+ruff check src tests               # linter
+```
