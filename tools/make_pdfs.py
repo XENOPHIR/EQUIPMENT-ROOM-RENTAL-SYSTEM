@@ -1,8 +1,9 @@
 """EXPORTS EVERY docs/*.md TO docs/pdf/*.pdf (PANDOC -> HTML -> HEADLESS CHROME).
 
-    python tools/make_pdfs.py            NEEDS pandoc AND google-chrome (OR chromium) ON THE PATH
+    python tools/make_pdfs.py [NAME ...]  NEEDS pandoc AND google-chrome (OR chromium) ON THE PATH
 """
 
+import re
 import shutil
 import subprocess
 import sys
@@ -10,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
+REPO = "https://github.com/XENOPHIR/EQUIPMENT-ROOM-RENTAL-SYSTEM/blob/main/docs/"   # RELATIVE LINKS -> GITHUB
 WIDE = {"04-TEST-PLAN-AND-REPORT", "07-TRACEABILITY-MATRIX"}      # MANY COLUMNS -> LANDSCAPE
 CSS = """
 @page { size: A4 %s; margin: 14mm 13mm; }
@@ -43,6 +45,10 @@ def export(md: Path, out_dir: Path, browser: str) -> Path:
     css.write_text(CSS % ("landscape" if wide else "portrait", "7.5pt" if wide else "8.5pt"), encoding="utf-8")
     subprocess.run(["pandoc", str(md), "-f", "gfm", "-t", "html5", "-s", "--metadata", f"title={md.stem}",
                     "-V", "title=", "-c", css.name, "-o", str(html)], check=True, cwd=md.parent)
+    page = html.read_text(encoding="utf-8")     # A RELATIVE LINK WOULD BECOME file:///<LOCAL PATH> IN THE PDF
+    page = re.sub(r'(<a\s[^>]*?href=")(?!https?:|#|mailto:)([^"]+)"',
+                  lambda m: f'{m.group(1)}{REPO}{m.group(2)}"', page)
+    html.write_text(page, encoding="utf-8")
     pdf = out_dir / f"{md.stem}.pdf"
     subprocess.run([browser, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer",
                     f"--print-to-pdf={pdf}", html.resolve().as_uri()], check=True, capture_output=True)
@@ -55,5 +61,8 @@ if __name__ == "__main__":
     out = DOCS / "pdf"
     out.mkdir(exist_ok=True)
     browser = chrome()
+    names = set(sys.argv[1:])                   # OPTIONAL: ONLY THESE DOCUMENTS, e.g. 02-USE-CASES
     for md in sorted(DOCS.glob("*.md")):
+        if names and md.stem not in names:
+            continue
         print("PDF", export(md, out, browser).relative_to(ROOT))

@@ -41,7 +41,8 @@ def run_tests() -> None:
                f"--results-json={REPORTS / 'test-results.json'}", "--cov",
                f"--cov-report=json:{REPORTS / 'coverage.json'}", "--cov-report=term-missing"]
     out = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
-    (REPORTS / "pytest-output.txt").write_text(out.stdout + out.stderr, encoding="utf-8")
+    (REPORTS / "pytest-output.txt").write_text((out.stdout + out.stderr).replace(str(ROOT), "."),
+                                              encoding="utf-8")
     print(out.stdout.strip().splitlines()[-1])
 
 
