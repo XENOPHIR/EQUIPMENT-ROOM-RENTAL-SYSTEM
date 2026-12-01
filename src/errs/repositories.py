@@ -51,6 +51,9 @@ class UserRepository(Repository):
              user.failed_logins, to_db(user.locked_until)),
         )
 
+    def count(self) -> int:
+        return self._one("SELECT COUNT(*) AS n FROM users")["n"]
+
     def save_login_state(self, user: User) -> None:
         self._db.conn.execute(
             "UPDATE users SET failed_logins = ?, locked_until = ? WHERE user_id = ?",
