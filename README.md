@@ -41,7 +41,7 @@ run_tests.py          all checks with one command
 | E | Implementation in [`src/errs`](src/errs) – all Must requirements and CR-01 | done |
 | F | Process evidence: Git history with feature branches, [issues and milestones](https://github.com/XENOPHIR/EQUIPMENT-ROOM-RENTAL-SYSTEM/issues?q=is%3Aissue), [CI](.github/workflows/tests.yml) + [`run_tests.py`](run_tests.py), [code review checklist](docs/08-CODE-REVIEW-CHECKLIST.md) | done |
 | – | [Change request CR-01 "extend a loan"](docs/06-CHANGE-REQUEST-CR-01.md) with impact analysis | done |
-| G | Reflection | written by the author |
+| G | [Reflection](docs/09-REFLECTION.md) | done |
 
 PDF versions of all documents are in [`docs/pdf`](docs/pdf).
 
