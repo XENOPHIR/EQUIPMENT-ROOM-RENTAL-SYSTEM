@@ -22,6 +22,7 @@ rectangle "Equipment and Room Rental System (ERRS)" {
   usecase "UC-07\nRecord a return" as UC07
   usecase "UC-08\nManage resources\nand users" as UC08
   usecase "UC-10\nView audit history" as UC10
+  usecase "UC-11\nExtend a loan\n(CR-01)" as UC11
   usecase "UC-09\nApply time-based\nstatus changes" as UC09
   note "UC-01 is a precondition of every\nother use case started by a person,\nso it is not drawn as include." as N1
 }
@@ -38,6 +39,7 @@ LM -- UC06
 LM -- UC07
 LM -- UC08
 LM -- UC10
+LM -- UC11
 
 ' UC-09 RUNS BEFORE EVERY COMMAND (FR-31)
 UC04 ..> UC09 : <<include>>
@@ -48,6 +50,7 @@ UC06 ..> UC09 : <<include>>
 UC07 ..> UC09 : <<include>>
 UC08 ..> UC09 : <<include>>
 UC10 ..> UC09 : <<include>>
+UC11 ..> UC09 : <<include>>
 UC01 .. N1
 
 ' SECONDARY ACTOR
