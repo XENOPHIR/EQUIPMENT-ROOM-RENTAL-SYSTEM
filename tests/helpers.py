@@ -23,3 +23,13 @@ def make_reservation(start: str, end: str, status: ReservationStatus = Reservati
                      user_id: str = "S1001", resource_id: str = "CAM-01",
                      created: str = "2026-12-01 09:00") -> Reservation:
     return Reservation(user_id, resource_id, at(start), at(end), status, at(created))
+
+
+def verifies(*requirements: str, by: str):
+    """TRACEABILITY: WHICH REQUIREMENTS A TEST VERIFIES AND WITH WHICH DESIGN TECHNIQUE."""
+    import pytest
+
+    def mark(test):
+        return pytest.mark.technique(by)(pytest.mark.req(*requirements)(test))
+
+    return mark
