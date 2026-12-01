@@ -140,13 +140,27 @@ class AuthService(BaseService):
         return Session(user.user_id, user.role)
 
     def register_user(self, session: Session, user_id: str, full_name: str, role: Role, pin: str) -> User:
-        self._require(session, *MANAGER)
+        self._require(session, *MANAGER)                         # FR-04
+        return self._create_user(user_id, full_name, role, pin)
+
+    def has_users(self) -> bool:
+        return self._users.count() > 0
+
+    def bootstrap_manager(self, user_id: str, full_name: str, pin: str) -> User:
+        """FIRST START ONLY (A-08): THE FIRST ACCOUNT IS A LAB MANAGER AND NEEDS NO SESSION."""
+        if self.has_users():
+            raise Refused.one("FR-04", "users already exist; ask the Lab Manager for an account")
+        return self._create_user(user_id, full_name, Role.LAB_MANAGER, pin)
+
+    def _create_user(self, user_id: str, full_name: str, role: Role, pin: str) -> User:
         user_id, full_name = user_id.strip(), full_name.strip()
         problems = []
         if not user_id or " " in user_id:
             problems.append(Violation("FR-04", "user ID must be one word"))
         if not full_name:
             problems.append(Violation("FR-04", "full name is required"))
+        if role not in set(Role):
+            problems.append(Violation("FR-04", "role must be STUDENT, STAFF or LAB_MANAGER"))
         if not PIN_FORMAT.fullmatch(pin):
             problems.append(Violation("FR-01", "PIN must have 4-6 digits"))
         if problems:
@@ -422,6 +436,7 @@ class Services:
     desk: DeskService
     updater: StatusUpdater
     audit: AuditService
+    clock: Clock
 
     @classmethod
     def create(cls, db: Database, clock: Clock) -> Services:
@@ -435,4 +450,5 @@ class Services:
             desk=DeskService(db, audit, clock, reservations, resources, damages, catalog),
             updater=StatusUpdater(db, audit, clock, reservations),
             audit=AuditService(db, audit, clock),
+            clock=clock,
         )
