@@ -41,6 +41,7 @@ entity "reservations" as reservations {
   checked_out_at : TEXT
   returned_at : TEXT
   return_condition : TEXT <<CHECK>>
+  extended_at : TEXT
 }
 
 entity "damage_reports" as damage_reports {
@@ -61,6 +62,7 @@ entity "audit_log" as audit_log {
   resource_id : TEXT <<FK>>
   old_status : TEXT
   * new_status : TEXT
+  note : TEXT
 }
 
 users ||--o{ reservations : user_id
@@ -88,5 +90,6 @@ note as CHECKS
   audit_log.actor_id NULL = SYSTEM
   INDEX reservations(resource_id, start_at) for FR-10 / NFR-01
   TRIGGERS: audit_log is append-only, UPDATE and DELETE abort (NFR-11)
+  v1.2 (CR-01): extended_at, note - added to old files at start
 end note
 @enduml
