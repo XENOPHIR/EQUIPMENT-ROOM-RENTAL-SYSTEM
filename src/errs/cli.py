@@ -340,20 +340,22 @@ def main(argv: list[str] | None = None, clock: Clock | None = None, stream: Text
     args = parser.parse_args(argv)
 
     db = Database(args.db)
-    db.init_schema()
-    services = Services.create(db, clock or SystemClock())
-    console = console or Console()
-    if args.seed_demo:
-        if services.auth.has_users():
-            console.print("[red]The database already has users; demo data is only added to an empty one.[/]")
-            return 1
-        seed_demo(services)
-        console.print("Demo data added. Log in as M1 / 1111 (Lab Manager), S1 / 1234, S2 / 2345 (Students), "
-                      "T1 / 2222 (Staff).")
+    try:
+        db.init_schema()
+        services = Services.create(db, clock or SystemClock())
+        console = console or Console()
+        if args.seed_demo:
+            if services.auth.has_users():
+                console.print("[red]The database already has users; demo data is only added to an empty one.[/]")
+                return 1
+            seed_demo(services)
+            console.print("Demo data added. Log in as M1 / 1111 (Lab Manager), S1 / 1234, S2 / 2345 (Students), "
+                          "T1 / 2222 (Staff).")
+            return 0
+        ConsoleApp(services, console, stream).run()
         return 0
-    ConsoleApp(services, console, stream).run()
-    db.close()
-    return 0
+    finally:
+        db.close()                              # ALSO ON WINDOWS: NO OPEN FILE LEFT BEHIND
 
 
 if __name__ == "__main__":  # pragma: no cover
