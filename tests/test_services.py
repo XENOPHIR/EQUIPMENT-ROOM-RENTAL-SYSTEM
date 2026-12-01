@@ -553,7 +553,7 @@ def test_it56_every_lab_manager_function_is_refused_for_borrowers(app, who, comm
 
 
 @pytest.mark.parametrize("command", sorted(BORROWER_COMMANDS))
-@verifies("FR-03", "A-06", by="EP")
+@verifies("FR-03", by="EP")
 def test_it57_borrower_functions_are_refused_for_the_lab_manager(app, command):
     """request / cancel / own list by the Lab Manager => "not allowed for role LAB_MANAGER" (AC-03.2, A-06)"""
     with pytest.raises(Refused, match="not allowed for role LAB_MANAGER"):
